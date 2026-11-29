@@ -28,7 +28,33 @@ select,input,textarea{color:var(--blk);background:#fff;font:inherit;padding:5px 
 .pill{border-radius:10px;padding:1px 8px;font-size:11.5px;background:#eee}.pill.ok{background:#d9efc0}.pill.open{background:#fbe3a6}
 svg text{font-family:system-ui,Arial,sans-serif}.q{margin:4px 4px 0 0}
 footer{color:var(--grey);font-size:12px;max-width:1180px;margin:0 auto;padding:0 22px 40px}
-</style></head><body>
+</style><!-- Event presentation promotional exemption: 4–6 December 2026 IST -->
+<script id="sla-event-promo-exemption">
+(function(){
+ const start=Date.parse('2026-12-04T00:00:00+05:30'),end=Date.parse('2026-12-07T00:00:00+05:30');
+ const labels=['Join Diamond Certification','Join Gold Certification','Join Silver Membership'];
+ let timer;
+ function apply(){
+ const active=Date.now()>=start&&Date.now()<end;
+ document.querySelectorAll('[data-sla-event-hidden]').forEach(e=>{if(!active)e.removeAttribute('data-sla-event-hidden')});
+ if(!active)return;
+ for(const a of document.querySelectorAll('a,button')){
+ if(!labels.some(l=>a.textContent.includes(l)))continue;
+ let p=a;
+ while(p.parentElement&&p.parentElement!==document.body){
+ p=p.parentElement;
+ if(labels.every(l=>p.textContent.includes(l))&&!p.querySelector('main')&&p.textContent.length<1200){
+ let outer=p.parentElement;
+ if(outer&&outer!==document.body&&!outer.querySelector('main,header,footer,nav')&&outer.textContent.trim().length-p.textContent.trim().length<100)p=outer;
+ p.setAttribute('data-sla-event-hidden','');break;
+ }
+ }
+ }
+ }
+ function init(){apply();new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});timer=setInterval(apply,1000);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script><style>[data-sla-event-hidden]{display:none!important}</style></head><body>
 <header><img src="https://raw.githubusercontent.com/nbnayak88/sla-branding/main/assets/logos/sla-logo-aspirational.png" alt="SuccessLabs Academy"><div><b>Continuous Assurance Demo: nine audit processes</b><br><small>Illustrative prototype on synthetic data · companion to the SAP Signavio reference architecture</small><br><small style="color:#C6EE74">Architecting Experiences for a Better World · Presentation copy for SAP Inside Track · Dec 5, 2026 · Gurugram, India</small></div></header>
 <div class="banner"><b>Read this first:</b> this is a prototype built to show the design. It is <b>not SAP Signavio</b> and not an SAP product. All data is synthetic. Each screen names the Signavio component it stands for and its public status (available / beta / roadmap). Confirm status with SAP.</div>
 <nav id="nav"></nav><main id="main"></main>

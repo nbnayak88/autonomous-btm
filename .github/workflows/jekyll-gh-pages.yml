@@ -37,6 +37,7 @@ jobs:
           destination: ./_site
       - name: Apply and validate SLA sticky certification CTA v2
         run: |
+          sudo chown -R "$(id -u):$(id -g)" _site
           python3 tools/sla-cta/inject.py _site
           python3 tools/sla-cta/inject.py _site --check
       - name: Upload artifact

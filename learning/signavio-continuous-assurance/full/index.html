@@ -83,7 +83,33 @@ figure{margin:20px 0;text-align:center}figure img{max-width:100%;border:1px soli
 .notes{margin:34px 0 8px;border-top:2px solid #78b62e;padding-top:6px}.notes h4{margin:0 0 4px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#6b6b6b}.nl{height:30px;border-bottom:1px solid #c9ccc6}.side a{white-space:normal;line-height:1.3}@media print{.notes{break-inside:avoid;display:block!important}}
 
 .hbbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#0b0b0b;color:#fff;padding:10px 14px;border-radius:8px;margin-bottom:18px;font-size:13px}.hbbar .btn{background:#78b62e;color:#0b0b0b;border:0;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;text-decoration:none}.hb table td,.hb table th{vertical-align:top}.hb th:empty{display:none}@media print{.hbbar{display:none}}
-</style></head>
+</style><!-- Event presentation promotional exemption: 4–6 December 2026 IST -->
+<script id="sla-event-promo-exemption">
+(function(){
+ const start=Date.parse('2026-12-04T00:00:00+05:30'),end=Date.parse('2026-12-07T00:00:00+05:30');
+ const labels=['Join Diamond Certification','Join Gold Certification','Join Silver Membership'];
+ let timer;
+ function apply(){
+ const active=Date.now()>=start&&Date.now()<end;
+ document.querySelectorAll('[data-sla-event-hidden]').forEach(e=>{if(!active)e.removeAttribute('data-sla-event-hidden')});
+ if(!active)return;
+ for(const a of document.querySelectorAll('a,button')){
+ if(!labels.some(l=>a.textContent.includes(l)))continue;
+ let p=a;
+ while(p.parentElement&&p.parentElement!==document.body){
+ p=p.parentElement;
+ if(labels.every(l=>p.textContent.includes(l))&&!p.querySelector('main')&&p.textContent.length<1200){
+ let outer=p.parentElement;
+ if(outer&&outer!==document.body&&!outer.querySelector('main,header,footer,nav')&&outer.textContent.trim().length-p.textContent.trim().length<100)p=outer;
+ p.setAttribute('data-sla-event-hidden','');break;
+ }
+ }
+ }
+ }
+ function init(){apply();new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});timer=setInterval(apply,1000);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script><style>[data-sla-event-hidden]{display:none!important}</style></head>
 <body class=""><header class="top"><a class="brand" href="index.html"><img src="assets/logo.png" alt="SuccessLabs Academy logo"><span><b>Continuous Process Assurance</b><small>SuccessLabs Academy</small></span></a>
 <button class="menu" aria-label="Menu" onclick="document.body.classList.toggle('navopen')">☰</button><nav><a href="index.html" class="on">Home</a><a href="00-about.html" class="">Document</a><a href="deck.html" class="">Deck</a><a href="workbook.html" class="">Workbook</a><a href="handbook.html" class="">Handbook</a><a href="https://github.com/nbnayak88/paperless-architecture-initiative" target="_blank" rel="noopener">Repository ↗</a></nav></header>
 <main class="home"><section class="hero"><img src="assets/logo.png" alt="SuccessLabs Academy logo"><div><h1>Continuous Process Assurance</h1>

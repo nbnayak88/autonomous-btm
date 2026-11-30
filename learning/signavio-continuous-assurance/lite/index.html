@@ -8,34 +8,8 @@ h2{border-left:6px solid #78B62E;padding-left:10px;margin-top:38px}img.d{width:1
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th{background:#0B0B0B;color:#92D337;text-align:left}
 th,td{border:1px solid #ddd;padding:6px 8px;vertical-align:top}tr:nth-child(even) td{background:#EEF6E3}
 .note{background:#FFF3D6;border:1px solid #E0A526;border-radius:8px;padding:10px 14px}small{color:#5B6770}
-</style><!-- Event presentation promotional exemption: 30 November–6 December 2026 IST -->
-<script id="sla-event-promo-exemption">
-(function(){
- const start=Date.parse('2026-11-30T00:00:00+05:30'),end=Date.parse('2026-12-07T00:00:00+05:30');
- const labels=['Join Diamond Certification','Join Gold Certification','Join Silver Membership'];
- let timer;
- function apply(){
- const active=Date.now()>=start&&Date.now()<end;
- document.querySelectorAll('[data-sla-event-hidden]').forEach(e=>{if(!active)e.removeAttribute('data-sla-event-hidden')});
- if(!active)return;
- for(const a of document.querySelectorAll('a,button')){
- if(!labels.some(l=>a.textContent.includes(l)))continue;
- let p=a;
- while(p.parentElement&&p.parentElement!==document.body){
- p=p.parentElement;
- if(labels.every(l=>p.textContent.includes(l))&&!p.querySelector('main')&&p.textContent.length<1200){
- let outer=p.parentElement;
- if(outer&&outer!==document.body&&!outer.querySelector('main,header,footer,nav')&&outer.textContent.trim().length-p.textContent.trim().length<100)p=outer;
- p.setAttribute('data-sla-event-hidden','');break;
- }
- }
- }
- }
- function init(){apply();new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});timer=setInterval(apply,1000);}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script><style>[data-sla-event-hidden]{display:none!important}</style></head><body>
-<header><img src="assets/logo.png" alt="SuccessLabs Academy"><div><b>Continuous Process Assurance with SAP Signavio (Procure-to-Pay)</b><br>Lite version: core topics only<br><small style="color:#C6EE74">Architecting Experiences for a Better World · Presentation copy for SAP Inside Track · Dec 5, 2026 · Gurugram, India</small></div></header><main>
+</style><style>[data-sla-promo-removed]{display:none!important}</style><script id="sla-no-membership-promo">(function(){function clean(){for(const a of document.querySelectorAll('a,button')){if(!/\\b(?:join\\s+)?(?:diamond|gold|silver)\\s+(?:certification|membership|subscription)\\b/i.test(a.textContent.trim()))continue;let p=a;while(p.parentElement&&p.parentElement!==document.body){const q=p.parentElement;if(q.querySelector('main,article,section')||q.textContent.trim().length>600)break;if(/diamond/i.test(q.textContent)&&/gold/i.test(q.textContent)&&/silver/i.test(q.textContent)){p=q;break}p=q}a.setAttribute('data-sla-promo-removed','');if(p!==a&&/diamond/i.test(p.textContent)&&/gold/i.test(p.textContent)&&/silver/i.test(p.textContent))p.setAttribute('data-sla-promo-removed','')}}function init(){clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();</script></head><body>
+<h1 style="margin:20px auto;max-width:1050px;padding:0 24px">Continuous Process Assurance with SAP Signavio (Procure-to-Pay) — Lite Edition</h1><main>
 <h2>0. The OmniVerse Energy story (fictional case)</h2>
 <div class="note"><b>Fictional company.</b> OmniVerse Energy Ltd. does not exist. Every number comes from synthetic demo data built to show the method.</div>
 <p><b>The old way.</b> Each year OmniVerse Energy, an imagined energy company with five plants and one small audit team, pulled 60 purchase orders out of 12,000, checked them by hand and reported no material findings. Six weeks of work, out of date on the day it was signed.</p>

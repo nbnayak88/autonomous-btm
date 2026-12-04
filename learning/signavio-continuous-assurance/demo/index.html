@@ -28,7 +28,7 @@ select,input,textarea{color:var(--blk);background:#fff;font:inherit;padding:5px 
 .pill{border-radius:10px;padding:1px 8px;font-size:11.5px;background:#eee}.pill.ok{background:#d9efc0}.pill.open{background:#fbe3a6}
 svg text{font-family:system-ui,Arial,sans-serif}.q{margin:4px 4px 0 0}
 footer{color:var(--grey);font-size:12px;max-width:1180px;margin:0 auto;padding:0 22px 40px}
-</style><style>[data-sla-promo-removed]{display:none!important}</style><script id="sla-no-membership-promo">(function(){function clean(){for(const a of document.querySelectorAll('a,button')){if(!/\\b(?:join\\s+)?(?:diamond|gold|silver)\\s+(?:certification|membership|subscription)\\b/i.test(a.textContent.trim()))continue;let p=a;while(p.parentElement&&p.parentElement!==document.body){const q=p.parentElement;if(q.querySelector('main,article,section')||q.textContent.trim().length>600)break;if(/diamond/i.test(q.textContent)&&/gold/i.test(q.textContent)&&/silver/i.test(q.textContent)){p=q;break}p=q}a.setAttribute('data-sla-promo-removed','');if(p!==a&&/diamond/i.test(p.textContent)&&/gold/i.test(p.textContent)&&/silver/i.test(p.textContent))p.setAttribute('data-sla-promo-removed','')}}function init(){clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();</script></head><body>
+</style><style>[data-sla-promo-removed]{display:none!important}</style><script id="sla-no-membership-promo">(function(){function clean(){for(const a of document.querySelectorAll('a,button')){if(!/\\b(?:join\\s+)?(?:diamond|gold|silver)\\s+(?:certification|membership|subscription)\\b/i.test(a.textContent.trim()))continue;let p=a;while(p.parentElement&&p.parentElement!==document.body){const q=p.parentElement;if(q.querySelector('main,article,section')||q.textContent.trim().length>600)break;if(/diamond/i.test(q.textContent)&&/gold/i.test(q.textContent)&&/silver/i.test(q.textContent)){p=q;break}p=q}a.setAttribute('data-sla-promo-removed','');if(p!==a&&/diamond/i.test(p.textContent)&&/gold/i.test(p.textContent)&&/silver/i.test(p.textContent))p.setAttribute('data-sla-promo-removed','')}}function init(){clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();</script><link rel="stylesheet" href="payroll-tours/tour.css"><script src="payroll-tours/content.js"></script><script src="payroll-tours/tour.js"></script></head><body>
 <h1 style="margin:20px auto;max-width:1180px;padding:0 22px">Continuous Assurance Demo: Nine Audit Processes</h1>
 <div class="banner"><b>Read this first:</b> this is a prototype built to show the design. It is <b>not SAP Signavio</b> and not an SAP product. All data is synthetic. Each screen names the Signavio component it stands for and its public status (available / beta / roadmap). Confirm status with SAP.</div>
 <nav id="nav"></nav><main id="main"></main>
@@ -299,17 +299,18 @@ function ctx(id){
  C.row=DOMAINS.find(d=>d[0]===id);C.geo=layout(C);CTX[id]=C;return C;
 }
 const nav=document.getElementById("nav"),main=document.getElementById("main");
+const hrRoutes={payroll:"#hr-payroll-bpmn",build:"#hr-payroll-build",ops:"#hr-payroll-ops"};
 function drawNav(){
  const steps=dom==="AU-04"
-   ? [...STEPS.slice(0,3),["payroll","1c Payroll BPMN","post-exit replay","SAP system handoffs (illustrative)","proto"],...STEPS.slice(3)]
+   ? [...STEPS.slice(0,3),["payroll","1c Payroll BPMN","post-exit replay","SAP system handoffs (illustrative)","proto"],["build","BUILD Tour","configure","Implementation Intelligence Lab","proto"],["ops","Ops/Run Tour","operate","Operations Optimization Lab","proto"],...STEPS.slice(3)]
    : STEPS;
  const opts=DOMAINS.map(d=>`<option value="${d[0]}" ${d[0]===dom?"selected":""}>${d[1]}</option>`).join("");
  nav.innerHTML=`<label style="display:flex;align-items:center;gap:6px;margin-right:8px;color:#0B0B0B"><b>Process</b><select onchange="setDom(this.value)">${opts}</select></label>`+steps.map(s=>`<button class="${s[0]===cur?"on":""}" onclick="go('${s[0]}')">${s[1]}<small>${s[2]}</small></button>`).join("");
 }
-function setDom(id){dom=id;selTest=null;if(cur==="payroll" && id!=="AU-04"){go("sim");return}drawNav();render()}
+function setDom(id){dom=id;selTest=null;if(hrRoutes[cur] && id!=="AU-04"){go("sim");return}drawNav();render()}
 function go(k){cur=k;
- if(k==="payroll" || location.hash==="#hr-payroll-bpmn"){
-   history.replaceState(null,"",k==="payroll"?"#hr-payroll-bpmn":location.pathname+location.search);
+ if(hrRoutes[k] || Object.values(hrRoutes).includes(location.hash)){
+   history.replaceState(null,"",hrRoutes[k] || location.pathname+location.search);
  }
  drawNav();render();window.scrollTo(0,0)}
 function head(t,sub){const s=STEPS.find(x=>x[0]===cur);const st=s[4]==="av"?"Status: available":s[4]==="beta"?"Status: mixed (available + beta)":"Prototype only";return `<h2>${t}</h2><p class="sub">${sub}</p><div class="chips"><span class="chip ${s[4]}">${st}</span><span class="chip">Stands for: ${s[3]}</span><span class="chip">Process: ${ctx(dom).name}</span></div>`}
@@ -589,10 +590,24 @@ function sizePayrollFrame(frame){
  resize();
 }
 function vPayroll(){
- return '<iframe title="SAP post-exit payroll BPMN replay" src="post-exit-payroll/" onload="sizePayrollFrame(this)" style="width:100%;height:960px;border:1px solid #adc5db;border-radius:12px"></iframe>';
+ return '<iframe title="SAP post-exit payroll BPMN replay" src="post-exit-payroll/?revision=944043e" onload="sizePayrollFrame(this)" style="width:100%;height:960px;border:1px solid #adc5db;border-radius:12px"></iframe>';
 }
-function render(){const v={payroll:vPayroll,story:vStory,landscape:vLandscape,sim:vSim,discover:vDiscover,variants:vVariants,conf:vConf,tests:vTests,invest:vInvest,act:vAct,rec:vRec}[cur];main.innerHTML=v()}
-if(location.hash==="#hr-payroll-bpmn"){dom="AU-04";cur="payroll"}
+let unmountPayrollTour;
+function render(){
+ if(unmountPayrollTour){unmountPayrollTour();unmountPayrollTour=null}
+ if(cur==="build" || cur==="ops"){
+   unmountPayrollTour=mountPayrollTour(main,cur);
+   return;
+ }
+ const views={payroll:vPayroll,story:vStory,landscape:vLandscape,sim:vSim,discover:vDiscover,variants:vVariants,conf:vConf,tests:vTests,invest:vInvest,act:vAct,rec:vRec};
+ main.innerHTML=views[cur]();
+}
+function applyHrRoute(){
+ const route=Object.keys(hrRoutes).find(id=>hrRoutes[id]===location.hash);
+ if(route){dom="AU-04";cur=route}
+}
+applyHrRoute();
+window.addEventListener("hashchange",()=>{applyHrRoute();drawNav();render()});
 drawNav();render();
 
 </script></body></html>

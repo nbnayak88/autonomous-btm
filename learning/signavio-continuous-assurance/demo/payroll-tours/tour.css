@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&display=swap');
+.payroll-tour{
+  --tour-ink:hsl(152 58% 15%);
+  --tour-muted:hsl(155 23% 29%);
+  --tour-green:hsl(153 67% 24%);
+  --tour-line:hsl(126 27% 76%);
+  --tour-paper:hsl(0 0% 100%);
+  --tour-lime:hsl(88 70% 92%);
+  --tour-mint:hsl(145 49% 91%);
+  --tour-wash:hsl(136 38% 97%);
+  color:var(--tour-ink);
+  font:600 15px/1.65 Comfortaa,system-ui,sans-serif;
+}
+.payroll-tour button,.payroll-tour select{font:inherit}
+.payroll-tour a{color:var(--tour-green);text-decoration:underline;text-underline-offset:3px}
+.payroll-tour :focus-visible{outline:3px solid var(--tour-green);outline-offset:3px}
+.payroll-tour [hidden]{display:none!important}
+.payroll-tour h2,.payroll-tour h3,.payroll-tour h4{color:var(--tour-ink);margin:0;line-height:1.28}
+.payroll-tour h2{font-size:clamp(26px,4vw,44px)}
+.payroll-tour h3{font-size:clamp(21px,3vw,29px)}
+.payroll-tour h4{font-size:16px}
+.payroll-tour p{margin:.55rem 0}
+.payroll-tour .tour-hero{background:linear-gradient(125deg,var(--tour-lime),var(--tour-mint));border:1px solid var(--tour-line);border-radius:18px;overflow:hidden}
+.payroll-tour .tour-hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(100px,.55fr);gap:1rem;align-items:center;padding:clamp(13px,3vw,29px)}
+.payroll-tour .tour-kicker{font-size:12px;color:var(--tour-muted)}
+.payroll-tour .tour-quote{text-align:center;margin:0;border:0;font-style:italic;font-size:14px}
+.payroll-tour .tour-brand{text-align:right;font-size:11px;line-height:1.4}
+.payroll-tour .tour-brand img{display:inline-block;width:76px;height:76px;object-fit:contain}
+.payroll-tour .tour-reading{height:6px;background:var(--tour-paper)}
+.payroll-tour .tour-reading span{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--tour-green)}
+.payroll-tour .tour-intro,.payroll-tour .tour-toolbar,.payroll-tour .tour-finish{background:var(--tour-wash);border:1px solid var(--tour-line);border-radius:13px;padding:14px;margin-top:14px}
+.payroll-tour .tour-intro,.payroll-tour .tour-toolbar,.payroll-tour .tour-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
+.payroll-tour .tour-intro p{flex:1 1 300px}
+.payroll-tour .tour-toolbar label{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.payroll-tour button,.payroll-tour select{
+  min-height:44px;max-width:100%;border:1px solid var(--tour-line);border-radius:9px;background:var(--tour-paper);
+  color:var(--tour-ink);padding:.35rem .75rem;cursor:pointer;
+}
+.payroll-tour button.primary{background:var(--tour-green);border-color:var(--tour-green);color:var(--tour-paper)}
+.payroll-tour button:disabled{opacity:.50;cursor:default}
+.payroll-tour .tour-toolbar .tour-count{margin-left:auto;color:var(--tour-muted);font-size:13px}
+.payroll-tour .tour-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem;margin-top:1rem}
+.payroll-tour .tour-panel{background:var(--tour-paper);border:1px solid var(--tour-line);border-radius:14px;padding:clamp(12px,2vw,20px);min-width:0}
+.payroll-tour .tour-system{font-size:13px;color:var(--tour-muted)}
+.payroll-tour .tour-panel ol{padding-left:1.45rem;margin:.75rem 0}
+.payroll-tour .tour-panel li{padding-left:.2rem;margin:.6rem 0}
+.payroll-tour .tour-check{background:var(--tour-mint);border-radius:9px;padding:.55rem .75rem;margin-top:1rem}
+.payroll-tour .tour-data-heading{display:flex;align-items:center;gap:.55rem;margin-bottom:.45rem}
+.payroll-tour .tour-data-heading img{width:49px;height:auto}
+.payroll-tour .tour-data{margin:0}
+.payroll-tour .tour-data div{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1fr);gap:.6rem;padding:.45rem 0;border-top:1px solid var(--tour-line);overflow-wrap:anywhere}
+.payroll-tour dt{font-weight:700}
+.payroll-tour dd{margin:0}
+.payroll-tour pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tour-lime);padding:.6rem;border-radius:8px;font-size:13px}
+.payroll-tour .tour-links{font-size:12px;display:flex;gap:.45rem .8rem;flex-wrap:wrap}
+.payroll-tour .tour-quiz{border:1px solid var(--tour-line);border-radius:10px;margin:1rem 0 0;padding:.6rem .75rem;min-width:0}
+.payroll-tour .tour-quiz button{display:block;width:100%;text-align:left;margin:.45rem 0}
+.payroll-tour .tour-quiz button[aria-pressed=true]{background:var(--tour-mint);border-color:var(--tour-green)}
+.payroll-tour .tour-actions{justify-content:space-between;margin:1rem 0}
+.payroll-tour .tour-finish .tour-actions{justify-content:flex-start}
+@media(max-width:700px){
+  .payroll-tour .tour-layout{grid-template-columns:minmax(0,1fr)}
+  .payroll-tour .tour-hero-grid{grid-template-columns:minmax(0,1fr) minmax(95px,.45fr)}
+  .payroll-tour .tour-quote{grid-column:1/-1;grid-row:2}
+  .payroll-tour .tour-toolbar .tour-count{margin-left:0}
+}
+@media print{.payroll-tour .tour-reading{display:none}}

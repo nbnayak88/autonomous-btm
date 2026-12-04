@@ -397,6 +397,7 @@ function vStory(){
   return `<div class="card ${dom===d[0]?"sel":""}" style="${dom===d[0]?"outline:3px solid #0B0B0B":""}"><b>${d[1]}</b><br><small><b>Old way:</b> ${OLD[d[0]]}</small><br><small><b>Full run:</b> ${t3.map(([id,t])=>fmt(t.hits.length)+" "+t.name.toLowerCase()).join("; ")}</small><br><small><b>First action:</b> ${act}</small><p style="margin:6px 0 0"><button class="act" onclick="setDom('${d[0]}');render()">Show this story</button> <button class="act" onclick="setDom('${d[0]}');go('discover')">Open this case</button> <button class="act" onclick="setDom('${d[0]}');go('sim')">Simulate</button></p></div>`}).join("");
  return head("The OmniVerse Energy story: "+name,"A fictional case: one imagined energy company moves this process from a yearly sample-based audit to continuous control audit. Pick another process in the Process box to read its story. Every number is computed from the synthetic data in this demo.")+
  `<div class="note"><b>Fictional company.</b> OmniVerse Energy Ltd. does not exist. No real organisation, person or result is described.</div>
+ <p><a href="../sector-stories/">Open the Sector / Industry Story Card</a></p>
  <div class="grid g2">
  <div class="card"><b>Act 1. The old way</b><br>${S.old}</div>
  <div class="card"><b>Act 3. The wake-up call</b><br>${S.wake}</div>

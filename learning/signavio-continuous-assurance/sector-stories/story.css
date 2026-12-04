@@ -1,0 +1,25 @@
+@import url("https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&display=swap");
+:root{--ink:hsl(152 50% 14%);--muted:hsl(150 18% 32%);--deep:hsl(152 62% 23%);--line:hsl(124 24% 75%);--mint:hsl(146 44% 91%);--lime:hsl(86 68% 90%);--paper:hsl(0 0% 100%);color:var(--ink);background:hsl(138 35% 97%);font:600 15px/1.62 Comfortaa,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+.wrap{max-width:1200px;margin:auto;padding-inline:clamp(12px,3vw,28px)}
+header{background:linear-gradient(120deg,var(--lime),var(--mint))}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(100px,.55fr);align-items:center;gap:16px;padding-block:1.4rem}
+h1{font-size:clamp(28px,4vw,48px);line-height:1.18;margin:.35em 0}
+h2{font-size:22px;line-height:1.25;margin:.3em 0}
+h3{font-size:16px;margin:1em 0 .25em}
+p{margin:.35em 0 .7em}blockquote{text-align:center;font-style:italic;margin:0}
+.brand{text-align:right}.brand img{display:inline-block;object-fit:contain}.brand small{display:block;color:var(--muted);line-height:1.35}
+.reading{height:6px;background:var(--paper)}.reading span{display:block;height:100%;background:var(--deep);transform:scaleX(0);transform-origin:left}
+a,summary{color:var(--deep)}a{text-underline-offset:.2em}:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.intro{margin:1.2rem 0;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+nav[aria-label="Jump To A Sector"]{display:flex;flex-wrap:wrap;gap:7px;margin:1rem 0}
+nav[aria-label="Jump To A Sector"] a{padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+.sector-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.case{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0;scroll-margin-top:90px}
+.case:target{outline:2px solid var(--deep)}
+.classification,.flow{color:var(--muted);font-size:13px}
+summary{cursor:pointer;font-weight:700;padding:8px 0;border-top:1px solid var(--line)}
+footer{padding-block:1rem 3rem;color:var(--muted);font-size:13px}
+@media(max-width:900px){.sector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:590px){.sector-grid{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr) minmax(85px,.43fr)}.hero blockquote{grid-column:1/-1;grid-row:2}}

@@ -48,3 +48,5 @@
 #present-results summary{font-weight:700;cursor:pointer}
 #present-results p{margin:6px 0}
 #present-results a{color:#17432a;text-decoration:underline}
+#present-panel .present-quick{gap:5px;margin-top:8px}
+#present-panel .present-quick button{font-size:12px;min-height:34px;padding:3px 7px}

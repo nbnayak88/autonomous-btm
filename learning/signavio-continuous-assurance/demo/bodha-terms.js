@@ -85,6 +85,14 @@ function bodhaTerms(domain,C) {
  const shared=bodhaShared.map(([title,group,aliases,answer,sample,source])=>({
   title,group,aliases,answer,example:sample.replace(/\{(\w+)\}/g,(_,key)=>example[key]),source
  }));
+ const conformance=shared.find(term=>term.title==="Conformance");
+ const approved=C.variants.find(variant=>variant.seq===C.standard && variant.conf)
+  || C.variants.find(variant=>variant.conf);
+ const deviation=C.variants.find(variant=>!variant.conf);
+ if(approved && deviation){
+  conformance.example="Approved path: "+pathText(C,approved.seq)+". A deviating path in this demo: "
+   +pathText(C,deviation.seq)+". The second path is marked non-conforming against the target model.";
+ }
  const local=extras.split(";").map(row=>{
   const [title,answer,example]=row.split("|");
   return {title,group:"Process terms",aliases:"",answer,example};
@@ -101,17 +109,26 @@ function bodhaTerms(domain,C) {
  return [overview,...local,...shared,...controls];
 }
 
+const bodhaQuestionWords=new Set(
+ "what which is are a an the does do did means mean in on of for from with without how explain me tell about my works work please define give show provide include describe example examples e g eg sample scenario scenarios practical real simple briefly pls thanks can could you would some one this that it apply applicable using between compare versus vs difference differs and or then".split(" ")
+);
+
 function findBodhaTerms(terms,query,group) {
- const normalize=s=>s.toLowerCase().replace(/what[’']s/g,"what is").replace(/[^a-z0-9]+/g," ").trim();
- const phrase=normalize(query);
- const words=phrase.split(" ").filter(w=>w&&!["what","is","are","a","an","the","does","mean","in","for","how","explain","me","tell","about","my","works","work","please","define","process","intelligence"].includes(w));
+ const normalize=s=>s.toLowerCase().normalize("NFKD").replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ const words=s=>normalize(s).split(" ").filter(w=>w&&!bodhaQuestionWords.has(w)&&w!=="whats");
+ const phrase=words(query).join(" ");
+ const lookup=words(query);
  return terms.filter(term=>!group || term.group===group).map(term=>{
-  if(!phrase)return {term,score:1};
-  const title=normalize(term.title),aliases=normalize(term.aliases);
-  const searchable=new Set((title+" "+aliases+" "+normalize(term.answer)).split(" "));
-  const lookup=words.length?words:phrase.split(" ");
-  const score=title===phrase?100:lookup.every(w=>searchable.has(w))
-   ?lookup.reduce((sum,w)=>sum+(title.split(" ").includes(w)?4:aliases.split(" ").includes(w)?3:1),0)
+  if(!normalize(query))return {term,score:1};
+  if(!lookup.length)return {term,score:0};
+  const title=words(term.title),aliases=words(term.aliases);
+  const names=[title.join(" "),...term.aliases.split("|").map(alias=>words(alias).join(" "))].filter(Boolean);
+  const includesPhrase=(text,part)=>(" "+text+" ").includes(" "+part+" ");
+  const exact=names.indexOf(phrase);
+  const named=names.filter(name=>includesPhrase(phrase,name)).reduce((max,name)=>Math.max(max,name.split(" ").length),0);
+  const searchable=new Set([...title,...aliases,...words(term.answer)]);
+  const score=exact===0?120:exact>0?110:named?60+named:lookup.every(w=>searchable.has(w))
+   ?lookup.reduce((sum,w)=>sum+(title.includes(w)?4:aliases.includes(w)?3:1),0)
    :0;
   return {term,score};
  }).filter(row=>row.score).sort((a,b)=>b.score-a.score).map(row=>row.term);

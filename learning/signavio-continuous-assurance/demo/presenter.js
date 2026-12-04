@@ -192,11 +192,17 @@ function mountPresenter(host) {
     <p class="present-hint">Search built-in Process Intelligence explanations and control terms for the selected process.</p>
     <form id="present-search">
      <label for="present-query">Term or question</label>
-     <input type="search" id="present-query" placeholder="What is conformance?">
+     <input type="search" id="present-query" placeholder="What is conformance? Give an example.">
      <button type="submit">Explain</button>
     </form>
     <label for="present-topic">Topic</label>
     <select id="present-topic"><option value="">All topics</option></select>
+    <div class="present-actions present-quick" aria-label="Sample questions">
+     <button type="button" data-bodha-question="What is conformance? Give an example.">Conformance</button>
+     <button type="button" data-bodha-question="Explain event log with an example.">Event log</button>
+     <button type="button" data-bodha-question="What is a variant? Give an example.">Variant</button>
+     <button type="button" id="present-browse">Browse all terms</button>
+    </div>
     <p id="present-results-status" role="status"></p>
     <div id="present-results" role="region" aria-label="Terminology answers" tabindex="0"></div>
    </div>
@@ -237,6 +243,13 @@ function mountPresenter(host) {
   results.scrollTop=0;
  }
 
+ pick("terms").addEventListener("click",event=>{
+  const button=event.target.closest("[data-bodha-question],#present-browse");
+  if(!button)return;
+  topic.value="";
+  input.value=button.dataset.bodhaQuestion || "";
+  updateAnswers(Boolean(input.value));
+ });
  function showMode(ask){
   pause();
   pick("script").hidden=ask;

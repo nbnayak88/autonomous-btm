@@ -516,11 +516,11 @@ function vSim(){
  const C=ctx(dom),L=C.geo;
  const rows=Object.entries(C.T).map(([id,t])=>`<tr><td>${id}</td><td><small>${t.name}</small></td><td id="c_${id}">0</td><td id="p_${id}">0%</td><td>${pct(t.hits.length,C.N)}</td></tr>`).join("");
  setTimeout(simInit,0);
- return head("Simulate the process flow","Cases replay one by one along the paths they actually took in the synthetic event log. A case is green on the normal path, turns pink when it visits an exception step, and is flagged when a control test fires on it. The totals match the other tabs.")+
+ return head("Simulate the process flow","Each case in the synthetic event log is replayed once along its recorded path. The replay stops after all cases finish. A case is green on the normal path, turns pink when it visits an exception step, and is flagged when a control test fires on it. The totals match the other tabs.")+
  `<p><button class="act" id="bp" onclick="simPause()">Pause</button> <button class="act" onclick="simReset()">Reset</button> Speed <select id="sp" onchange="SIM.speed=+this.value"><option value="1">1×</option><option value="2">2×</option><option value="5" selected>5×</option><option value="12">12×</option></select> <button class="act" onclick="simBulk()">Replay all ${fmt(C.N)} now</button></p>
  <div class="kpi"><div><b id="k1">0</b><span>cases started</span></div><div><b id="k2">0</b><span>completed</span></div><div><b id="k3">0</b><span>flagged by a test</span></div><div><b id="k4">0%</b><span>flag rate (full log: ${pct(new Set(Object.values(C.T).flatMap(t=>t.hits)).size,C.N)})</span></div></div>
- <div class="card"><div id="simsvg"></div><small>Boxes show how many replayed cases have passed through them. ${dom==="AU-01"?"":"<b>Deviation rates in this process are invented for illustration.</b> They are not measurements."}</small></div>
- <div class="card" style="margin-top:12px"><table><tr><th>ID</th><th>Control test</th><th>Fired (live)</th><th>Share of started</th><th>Share in full log</th></tr>${rows}</table></div>`+archHtml(C)}
+ <div class="card"><div id="simsvg"></div><small>Boxes count activity visits. A case can visit the same activity more than once. ${dom==="AU-01"?"":"<b>Deviation rates in this process are invented for illustration.</b> They are not measurements."}</small></div>
+ <div class="card" style="margin-top:12px"><table><tr><th>ID</th><th>Control test</th><th>Fired (live)</th><th>Share of completed</th><th>Share in full log</th></tr>${rows}</table></div>`+archHtml(C)}
 function simInit(){
  const C=ctx(dom),L=C.geo;if(!document.getElementById("simsvg"))return;
  if(SIM&&SIM.timer)clearInterval(SIM.timer);
@@ -530,7 +530,7 @@ function simInit(){
  s+=`<text x="12" y="${L.MY-30}" font-size="10.5" fill="#5B6770">cases enter</text><line x1="14" y1="${L.MY}" x2="${L.pos[L.mainC[0]][0]-L.W/2-2}" y2="${L.MY}" stroke="#B7C2B0" stroke-width="2" marker-end="url(#arg)"/><g id="tok"></g></svg>`;
  document.getElementById("simsvg").innerHTML=s;
  const cnt={},fl={};Object.keys(C.T).forEach(k=>fl[k]=0);Object.keys(L.pos).forEach(k=>cnt[k]=0);
- SIM={C,vs:new Set(),conf:0,speed:+document.getElementById("sp").value,toks:[],started:0,done:0,flag:0,fl,cnt,acc:0,paused:false,last:performance.now()};
+ SIM={C,queue:shuffle([...C.recs]),vs:new Set(),conf:0,speed:+document.getElementById("sp").value,toks:[],started:0,done:0,flag:0,fl,cnt,acc:0,paused:false,last:performance.now()};
  SIM.timer=setInterval(simTick,40);
 }
 function simPath(r){
@@ -544,7 +544,7 @@ function simPath(r){
  return {pts,cum,marks,total:cum[cum.length-1]};
 }
 function simSpawn(){
- const C=SIM.C,r=C.recs[Math.floor(R()*C.recs.length)],svg=document.getElementById("tok");if(!svg)return;
+ const r=SIM.queue[SIM.started],svg=document.getElementById("tok");if(!svg)return;
  const P=simPath(r),c=document.createElementNS("http://www.w3.org/2000/svg","circle");
  c.setAttribute("r",4.5);c.setAttribute("opacity",".9");c.setAttribute("fill","#78B62E");c.setAttribute("stroke","#0B0B0B");c.setAttribute("stroke-width","1");svg.appendChild(c);
  SIM.toks.push({c,P,r,d:0,seg:0,mi:0});SIM.started++;
@@ -553,7 +553,7 @@ function simTick(){
  if(!SIM||!document.getElementById("tok")){if(SIM&&SIM.timer)clearInterval(SIM.timer);return}
  const now=performance.now(),dt=Math.min(.2,(now-SIM.last)/1000);SIM.last=now;if(SIM.paused)return;
  const L=SIM.C.geo;
- SIM.acc+=dt*SIM.speed*3;while(SIM.acc>=1&&SIM.toks.length<140){SIM.acc-=1;simSpawn()}if(SIM.acc>3)SIM.acc=0;
+ SIM.acc+=dt*SIM.speed*3;while(SIM.acc>=1&&SIM.toks.length<140&&SIM.started<SIM.queue.length){SIM.acc-=1;simSpawn()}if(SIM.acc>3)SIM.acc=0;
  const keep=[];
  for(const tk of SIM.toks){
   const P=tk.P;tk.d+=dt*SIM.speed*170;
@@ -565,20 +565,24 @@ function simTick(){
   if(tk.r.hits.length&&tk.d>=P.total*.9)tk.c.setAttribute("fill","#ED547C");
   keep.push(tk);
  }
- SIM.toks=keep;simShow();
+ SIM.toks=keep;
+ if(SIM.done===SIM.queue.length)SIM.paused=true;
+ simShow();
 }
 function simShow(){
  const g=id=>document.getElementById(id);if(!g("k1"))return;
+ const complete=SIM.done===SIM.queue.length;
+ g("bp").disabled=complete;g("bp").textContent=complete?"Complete":SIM.paused?"Resume":"Pause";
  g("k1").textContent=fmt(SIM.started);g("k2").textContent=fmt(SIM.done);g("k3").textContent=fmt(SIM.flag);g("k4").textContent=SIM.done?(100*SIM.flag/SIM.done).toFixed(1)+"%":"0%";
  Object.keys(SIM.cnt).forEach(k=>{const e=g("nv_"+k);if(e)e.textContent=fmt(SIM.cnt[k])+" visits"});
  archUpdate();Object.keys(SIM.fl).forEach(k=>{const a=g("c_"+k),b=g("p_"+k);if(a)a.textContent=fmt(SIM.fl[k]);if(b)b.textContent=SIM.done?pct(SIM.fl[k],SIM.done):"0%"});
 }
-function simPause(){SIM.paused=!SIM.paused;document.getElementById("bp").textContent=SIM.paused?"Resume":"Pause";SIM.last=performance.now()}
-function simReset(){SIM.toks.forEach(t=>t.c.remove());SIM.toks=[];SIM.vs=new Set();SIM.conf=0;SIM.started=SIM.done=SIM.flag=0;Object.keys(SIM.cnt).forEach(k=>SIM.cnt[k]=0);Object.keys(SIM.fl).forEach(k=>SIM.fl[k]=0);simShow()}
+function simPause(){if(SIM.done===SIM.queue.length)return;SIM.paused=!SIM.paused;SIM.last=performance.now();simShow()}
+function simReset(){SIM.toks.forEach(t=>t.c.remove());SIM.toks=[];SIM.vs=new Set();SIM.conf=0;SIM.started=SIM.done=SIM.flag=SIM.acc=0;SIM.paused=false;SIM.last=performance.now();Object.keys(SIM.cnt).forEach(k=>SIM.cnt[k]=0);Object.keys(SIM.fl).forEach(k=>SIM.fl[k]=0);simShow()}
 function simBulk(){
  simReset();const C=SIM.C;SIM.started=SIM.done=C.N;
  C.recs.forEach(r=>{SIM.vs.add(r.variant);if(vOf(C,r.variant).conf)SIM.conf++;r.ev.forEach(([c])=>SIM.cnt[c]++);if(r.hits.length){SIM.flag++;r.hits.forEach(h=>SIM.fl[h]++)}});
- SIM.paused=true;document.getElementById("bp").textContent="Resume";simShow();
+ SIM.paused=true;simShow();
 }
 
 function sizePayrollFrame(frame){

@@ -2,6 +2,7 @@ const query = document.getElementById('query');
 const count = document.getElementById('count');
 const categories = [...document.querySelectorAll('[data-category]')];
 const filters = [...document.querySelectorAll('[data-filter]')];
+const total = categories.reduce((sum, category) => sum + category.querySelectorAll('details').length, 0);
 let selected = '';
 
 function refresh() {
@@ -18,7 +19,7 @@ function refresh() {
     category.hidden = matches === 0;
     visible += matches;
   }
-  count.textContent = visible ? visible + ' of 132 questions' : 'No matching questions.';
+  count.textContent = visible ? visible + ' of ' + total + ' questions' : 'No matching questions.';
   for (const filter of filters) {
     filter.setAttribute('aria-pressed', String(filter.dataset.filter === selected));
   }

@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Explore 198 evidence-based audit cases across nine SuccessLabs Academy Case Studios.">
 <title>Continuous Assurance Case Studios · SuccessLabs Academy</title>
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=streams">
 <script src="cases.js" defer></script>
 <script src="studios.js" defer></script>
-<script src="browse.js" defer></script>
+<script src="streams.js" defer></script>
+<script src="browse.js?v=streams" defer></script>
 <style>
 .assurance-nav{display:flex;flex-wrap:wrap;gap:.5rem;padding:.5rem 0;margin:0 0 .75rem;background:transparent;border:0;position:static}
 .assurance-nav a{display:inline-block;padding:.35rem .75rem;border:1px solid #598c46;border-radius:1rem;background:#e7f7dd;color:#173d20;font-weight:700;text-decoration:none}
@@ -52,10 +53,11 @@
   <div class="filters">
    <label for="query">Search Cases<input id="query" type="search" placeholder="Try ghost employees, emissions, or restitution"></label>
    <label for="platform">Detection Platform<select id="platform"><option value="">All platforms</option></select></label>
+   <label for="stream">Architecture Stream<select id="stream"><option value="">All streams</option></select></label>
    <label for="status">Evidence Status<select id="status"><option value="">All statuses</option></select></label>
    <button id="reset" type="button">Clear Filters</button>
   </div>
-  <p class="method">Evidence and impact come from the linked sources. Solution designs are proposed lab exercises. Reported losses, penalties, recoveries and affected populations describe different outcomes. Allegations are labeled separately from findings and sentences.</p>
+  <p class="method">Stream tags use the <a href="https://github.com/nbnayak88/learning-township" target="_blank" rel="noopener noreferrer">Learning Township bootcamp catalog</a>. The first tag is the main curriculum fit. Select any tag to filter. Evidence and impact come from the linked sources. Solution designs are proposed lab exercises. Reported losses, penalties, recoveries and affected populations describe different outcomes. Allegations are labeled separately from findings and sentences.</p>
   <div class="case-grid" id="case-grid"></div>
  </section>
 </main>

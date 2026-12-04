@@ -4,6 +4,7 @@ const heading=document.getElementById("library-title");
 const query=document.getElementById("query");
 const platform=document.getElementById("platform");
 const status=document.getElementById("status");
+const stream=document.getElementById("stream");
 const counter=document.getElementById("result-count");
 const total=auditCases.flat().length;
 let studio=0;
@@ -50,8 +51,18 @@ function caseCard(card,index){
  term(dl,"Verify The Control","Replay a known exception and a valid case. Confirm the reviewer receives one actionable task with source evidence. Check that an approved exception or missing source is handled explicitly.");
  details.append(dl,link("Link To This Case","#case-"+card.id));
  details.lastElementChild.className="permalink";
+ const tags=node("div",null,"stream-tags");
+ tags.setAttribute("aria-label","Architecture stream tags");
+ for(const [position,code] of streamsFor(card,index).entries()){
+  const tag=node("button",code,"stream-tag");
+  tag.type="button";
+  tag.title=architectureStreams[code];
+  tag.setAttribute("aria-label",(position===0?"Primary stream: ":"Related stream: ")+code+" "+tag.title);
+  tag.addEventListener("click",()=>{stream.value=code;render();stream.focus();});
+  tags.append(tag);
+ }
  el.append(node("p",card.id+" · "+auditStatus[card.status],"meta"),title,node("p",card.finding),impact,
-  node("p",tool+" · proposed control","meta"),externalEvidence(card),details);
+  tags,node("p",tool+" · proposed control","meta"),externalEvidence(card),details);
  return el;
 }
 function normalize(value){
@@ -62,8 +73,9 @@ function render(){
  const rows=auditCases.flatMap((list,index)=>studio===null||index===studio?list.map(card=>({card,index})):[]);
  const filtered=rows.filter(({card,index})=>{
   const tool=auditPatterns[card.pattern][0];
-  const corpus=normalize([card.id,studioMeta[index][1],card.title,card.finding,card.impact,card.control,card.source.issuer,tool,auditStatus[card.status]].join(" "));
-  return (!platform.value||tool===platform.value)&&(!status.value||card.status===status.value)&&keywords.every(word=>corpus.includes(word));
+  const codes=streamsFor(card,index);
+  const corpus=normalize([...codes,...codes.map(code=>architectureStreams[code]),card.id,studioMeta[index][1],card.title,card.finding,card.impact,card.control,card.source.issuer,tool,auditStatus[card.status]].join(" "));
+  return (!stream.value||codes.includes(stream.value))&&(!platform.value||tool===platform.value)&&(!status.value||card.status===status.value)&&keywords.every(word=>corpus.includes(word));
  });
  heading.textContent=studio===null?"All Audit Cases":studioMeta[studio][1];
  counter.textContent=filtered.length+" of "+rows.length+" cases";
@@ -76,6 +88,26 @@ function reset(){
  query.value="";
  platform.value="";
  status.value="";
+ stream.value="";
+}
+function refreshStreams(){
+ const counts=new Map();
+ for(const [index,list] of auditCases.entries()){
+  if(studio!==null && studio!==index)continue;
+  for(const card of list)for(const code of streamsFor(card,index))counts.set(code,(counts.get(code)||0)+1);
+ }
+ const domains=studio===null?Object.keys(streamDomains):[...studioStreamDomains[studio],
+  ...new Set([...counts.keys()].map(streamDomain).filter(domain=>!studioStreamDomains[studio].includes(domain)))];
+ stream.replaceChildren(new Option("All streams",""));
+ for(const domain of domains){
+  const group=node("optgroup");
+  group.label=streamDomains[domain];
+  for(const [code,title] of Object.entries(architectureStreams)){
+   if(streamDomain(code)!==domain)continue;
+   group.append(new Option(code+" · "+title+" ("+(counts.get(code)||0)+")",code));
+  }
+  stream.append(group);
+ }
 }
 function jump(){
  reset();
@@ -84,6 +116,7 @@ function jump(){
  if(match)studio=Number(match[1])-1;
  else if(hash==="all")studio=null;
  else studio=Math.max(0,studioMeta.findIndex(row=>row[0]===hash));
+ refreshStreams();
  render();
  if(match){
   const el=document.getElementById(hash);
@@ -107,6 +140,7 @@ for(const tool of Object.keys(auditTools))platform.add(new Option(tool,tool));
 for(const [key,value] of Object.entries(auditStatus))status.add(new Option(value,key));
 query.addEventListener("input",render);
 platform.addEventListener("change",render);
+stream.addEventListener("change",render);
 status.addEventListener("change",render);
 document.getElementById("reset").addEventListener("click",()=>{reset();render();query.focus()});
 document.getElementById("show-all").addEventListener("click",()=>{if(location.hash==="#all")jump();else location.hash="all"});

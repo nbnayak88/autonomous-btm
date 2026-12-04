@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore 198 evidence-based audit cases across nine SuccessLabs Academy Case Studios.">
+<title>Continuous Assurance Case Studios · SuccessLabs Academy</title>
+<link rel="stylesheet" href="studio.css">
+<script src="cases.js" defer></script>
+<script src="studios.js" defer></script>
+<script src="browse.js" defer></script>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap hero-grid">
+  <div>
+   <a href="../">Return To The Continuous Assurance Demo</a>
+   <h1>Continuous Assurance Case Studios</h1>
+   <p>Real Audit Cases. Documented Impact. Controls To Test.</p>
+  </div>
+  <blockquote>“A Finding Is Only As Strong As The Evidence Behind It.”</blockquote>
+  <div class="brand"><img src="../payroll-tours/successlabs-logo.webp" alt="SuccessLabs Academy" width="88" height="88"><small>Architecting experiences for a better world.</small></div>
+ </div>
+ <div class="reading" aria-hidden="true"><span></span></div>
+</header>
+<main class="wrap">
+ <section aria-labelledby="studio-list-title">
+  <h2 id="studio-list-title">Choose An Audit Studio</h2>
+  <div class="studios" id="studios"></div>
+ </section>
+ <section id="case-library" aria-labelledby="library-title">
+  <div class="library-heading">
+   <div><h2 id="library-title" tabindex="-1">Case Library</h2><p id="result-count" role="status"></p></div>
+   <button id="show-all" type="button">Browse All Studios</button>
+  </div>
+  <div class="filters">
+   <label for="query">Search Cases<input id="query" type="search" placeholder="Try ghost employees, emissions, or restitution"></label>
+   <label for="platform">Detection Platform<select id="platform"><option value="">All platforms</option></select></label>
+   <label for="status">Evidence Status<select id="status"><option value="">All statuses</option></select></label>
+   <button id="reset" type="button">Clear Filters</button>
+  </div>
+  <p class="method">Evidence and impact come from the linked sources. Solution designs are proposed lab exercises. Reported losses, penalties, recoveries and affected populations describe different outcomes. Allegations are labeled separately from findings and sentences.</p>
+  <div class="case-grid" id="case-grid"></div>
+ </section>
+</main>
+<footer class="wrap">
+ <p>Evidence reviewed December 2026. References document the stated outcome or procedural stage. The collection spans multiple jurisdictions and illustrates control risks without ranking their prevalence.</p>
+</footer>
+</body>
+</html>

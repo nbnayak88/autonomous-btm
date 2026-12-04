@@ -8,6 +8,7 @@ header img{height:36px}header b{color:var(--grn2)}header small{color:#cfd6cc}
 .banner{background:var(--amber);border-bottom:1px solid #E0A526;padding:6px 22px;font-size:12.5px}
 nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 22px;background:#fff;border-bottom:1px solid #e3e8e0;position:sticky;top:0;z-index:5}
 nav button{color:var(--blk);border:1px solid #cfd8c8;background:#fff;border-radius:18px;padding:5px 12px;cursor:pointer;font:inherit}
+nav .case-studio-link{display:inline-flex;align-items:center;border:1px solid #598c46;border-radius:18px;padding:5px 12px;color:#173d20;background:#e7f7dd;font-weight:700;text-decoration:none}
 nav button.on{background:var(--blk);color:var(--grn2);border-color:var(--blk)}nav button small{color:inherit}nav button small{opacity:.7;margin-left:4px}
 main{max-width:1180px;margin:0 auto;padding:16px 22px 60px}
 h2{margin:6px 0 4px}.sub{color:var(--grey);margin:0 0 12px}
@@ -299,13 +300,14 @@ function ctx(id){
  C.row=DOMAINS.find(d=>d[0]===id);C.geo=layout(C);CTX[id]=C;return C;
 }
 const nav=document.getElementById("nav"),main=document.getElementById("main");
+const studioRoutes=["procurement","finance","revenue","hr","supply-chain","esg","cx","it","master-data"];
 const hrRoutes={payroll:"#hr-payroll-bpmn",build:"#hr-payroll-build",ops:"#hr-payroll-ops"};
 function drawNav(){
  const steps=dom==="AU-04"
    ? [...STEPS.slice(0,3),["payroll","1c Payroll BPMN","post-exit replay","SAP system handoffs (illustrative)","proto"],["build","BUILD Tour","configure","Implementation Intelligence Lab","proto"],["ops","Ops/Run Tour","operate","Operations Optimization Lab","proto"],...STEPS.slice(3)]
    : STEPS;
  const opts=DOMAINS.map(d=>`<option value="${d[0]}" ${d[0]===dom?"selected":""}>${d[1]}</option>`).join("");
- nav.innerHTML=`<label style="display:flex;align-items:center;gap:6px;margin-right:8px;color:#0B0B0B"><b>Process</b><select onchange="setDom(this.value)">${opts}</select></label>`+steps.map(s=>`<button class="${s[0]===cur?"on":""}" onclick="go('${s[0]}')">${s[1]}<small>${s[2]}</small></button>`).join("");
+ nav.innerHTML=`<label style="display:flex;align-items:center;gap:6px;margin-right:8px;color:#0B0B0B"><b>Process</b><select onchange="setDom(this.value)">${opts}</select></label>`+steps.map(s=>`<button class="${s[0]===cur?"on":""}" onclick="go('${s[0]}')">${s[1]}<small>${s[2]}</small></button>`).join("")+`<a class="case-studio-link" href="case-studios/#${studioRoutes[DOMAINS.findIndex(row=>row[0]===dom)]}">Case Studios</a>`;
 }
 function setDom(id){dom=id;selTest=null;if(hrRoutes[cur] && id!=="AU-04"){go("sim");return}drawNav();render()}
 function go(k){cur=k;

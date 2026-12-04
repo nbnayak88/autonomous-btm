@@ -171,10 +171,15 @@ function presenterScript(domain, step, C, selection) {
 
 function mountPresenter(host) {
  host.innerHTML=`
-  <button id="present-toggle" type="button" aria-expanded="false" aria-controls="present-panel">Teleprompter</button>
+  <button id="present-toggle" type="button" aria-expanded="false" aria-controls="present-panel">Bodha · Audit AI Explainer</button>
   <section id="present-panel" aria-labelledby="present-heading" hidden>
-   <div class="present-top"><h2 id="present-heading" tabindex="-1">Demo Teleprompter</h2><button id="present-close" type="button">Close</button></div>
+   <div class="present-top"><h2 id="present-heading" tabindex="-1">Bodha · Audit AI Explainer</h2><button id="present-close" type="button">Close</button></div>
    <p id="present-context"></p>
+   <div class="present-actions present-modes" aria-label="Bodha views">
+    <button type="button" id="present-script-tab" aria-pressed="true">Demo Script</button>
+    <button type="button" id="present-terms-tab" aria-pressed="false">Ask a Term</button>
+   </div>
+   <div id="present-script">
    <p id="present-cue"></p>
    <div id="present-copy" tabindex="0" role="region" aria-label="Read-aloud script"></div>
    <div class="present-actions">
@@ -182,10 +187,69 @@ function mountPresenter(host) {
     <button id="present-rewind" type="button">Back to top</button>
     <label>Speed <select id="present-speed"><option value="13">Slow</option><option value="23" selected>Normal</option><option value="36">Fast</option></select></label>
    </div>
+   </div>
+   <div id="present-terms" hidden>
+    <p class="present-hint">Search built-in Process Intelligence explanations and control terms for the selected process.</p>
+    <form id="present-search">
+     <label for="present-query">Term or question</label>
+     <input type="search" id="present-query" placeholder="What is conformance?">
+     <button type="submit">Explain</button>
+    </form>
+    <label for="present-topic">Topic</label>
+    <select id="present-topic"><option value="">All topics</option></select>
+    <p id="present-results-status" role="status"></p>
+    <div id="present-results" role="region" aria-label="Terminology answers" tabindex="0"></div>
+   </div>
   </section>`;
  const pick=id=>host.querySelector("#present-"+id);
  const toggle=pick("toggle"), panel=pick("panel"), copy=pick("copy"), play=pick("play");
  let frame=null,last=0,offset=0,current="";
+ let domain,terms=[];
+ const input=pick("query"),topic=pick("topic"),results=pick("results");
+
+ function updateAnswers(openFirst=false){
+  const matches=findBodhaTerms(terms,input.value,topic.value);
+  const status=pick("results-status");
+  status.textContent=matches.length
+   ?matches.length+(matches.length===1?" term":" terms")
+   :"No built-in answer found. Try a shorter term, clear the topic filter, or browse all terms.";
+  results.replaceChildren(...matches.map((term,index)=>{
+   const detail=document.createElement("details");
+   detail.open=openFirst&&index===0;
+   const heading=document.createElement("summary");
+   heading.textContent=term.title;
+   const answer=document.createElement("p");
+   answer.textContent=term.answer;
+   const example=document.createElement("p");
+   example.textContent="In this process · "+term.example;
+   detail.append(heading,answer,example);
+   if(term.source){
+    const [label,url]=bodhaSources[term.source];
+    const link=document.createElement("a");
+    link.textContent=label;
+    link.href=url;
+    link.target="_blank";
+    link.rel="noopener";
+    detail.append(link);
+   }
+   return detail;
+  }));
+  results.scrollTop=0;
+ }
+
+ function showMode(ask){
+  pause();
+  pick("script").hidden=ask;
+  pick("terms").hidden=!ask;
+  pick("script-tab").setAttribute("aria-pressed",String(!ask));
+  pick("terms-tab").setAttribute("aria-pressed",String(ask));
+  if(ask)input.focus();
+ }
+ pick("script-tab").addEventListener("click",()=>showMode(false));
+ pick("terms-tab").addEventListener("click",()=>showMode(true));
+ pick("search").addEventListener("submit",event=>{event.preventDefault();updateAnswers(true)});
+ input.addEventListener("input",()=>updateAnswers(Boolean(input.value.trim())));
+ topic.addEventListener("change",()=>updateAnswers(Boolean(input.value.trim())));
  function pause(){
   if(frame!==null)cancelAnimationFrame(frame);
   frame=null;
@@ -223,6 +287,16 @@ function mountPresenter(host) {
  });
  pick("rewind").addEventListener("click",()=>{pause();copy.scrollTop=0});
  return {
+  setProcess(id,C){
+   if(domain===id)return;
+   domain=id;
+   terms=bodhaTerms(id,C);
+   const selected=topic.value;
+   topic.replaceChildren(new Option("All topics",""),
+    ...[...new Set(terms.map(term=>term.group))].map(group=>new Option(group,group)));
+   if([...topic.options].some(option=>option.value===selected))topic.value=selected;
+   updateAnswers(Boolean(input.value.trim()));
+  },
   show(title,lines){
    const key=JSON.stringify([title,lines]);
    if(current===key)return;

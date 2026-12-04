@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enterprise Practice Case Studios · SuccessLabs Academy</title>
+<link rel="stylesheet" href="practice.css">
+<script src="scenarios.js" defer></script>
+<script src="practice.js" defer></script>
+</head>
+<body>
+<header><div class="wrap">
+<nav aria-label="Continuous Assurance pages"><a href="../../../">Overview</a><a href="../../">Demo</a><a href="../">Evidence-Based Audit Cases</a><a href="../../../pre-read/">Pre-Read</a></nav>
+<h1>Enterprise Practice Case Studios</h1>
+<p>Choose from 154 fictional simulations across seven enterprise domains. Build a small working solution, explain your design decisions, and bring the evidence to a live review.</p>
+<nav aria-label="Practice sections"><a href="#catalog">Browse cases</a><a href="#architecture">Reuse the architecture</a><a href="#build">Share your build</a><a href="#present">Present live</a></nav>
+</div></header>
+<main class="wrap">
+<section id="catalog" aria-labelledby="catalog-title">
+<h2 id="catalog-title">Choose a practice case</h2>
+<div id="domains" class="domains" aria-label="Enterprise domains"></div>
+<label>Search within the selected domain <input type="search" id="search" placeholder="Try payroll, reconciliation, or leadership"></label>
+<p id="count" role="status"></p><div id="cases" class="cases"></div>
+</section>
+<section id="scenario" class="panel" aria-labelledby="case-title">
+<p id="case-id" class="metadata"></p><h2 id="case-title" tabindex="-1"></h2>
+<p><strong>Expected baseline.</strong> <span id="normal"></span></p>
+<p><strong>Exception to investigate.</strong> <span id="exception"></span></p>
+<p><strong>Your assignment.</strong> Build a prototype that distinguishes the baseline from the exception, routes a decision to an accountable owner, and shows how you will verify the resulting action.</p>
+<h3>Simulate the decision</h3>
+<p>Replay a normal, exception, or incomplete record. Decide whether to proceed, review the exception, or request more evidence.</p>
+<div class="sim">
+<label>Test record <select id="record"><option value="normal">Normal flow</option><option value="exception">Exception</option><option value="missing">Missing evidence</option></select></label>
+<p id="record-detail"></p>
+<label>Your decision <select id="decision"><option value="">Choose a decision</option><option value="normal">Proceed and record the outcome</option><option value="exception">Route the exception for review</option><option value="missing">Request missing evidence before deciding</option></select></label>
+<button id="run" type="button">Run simulation</button>
+<p id="result" role="status"></p>
+</div>
+<details><summary>Reveal one reference response</summary><p id="reference"></p><p>Define who owns the decision, which evidence they need, and what would prove the issue is resolved.</p></details>
+<p><a id="case-link" href="#case-HR-01">Link to this case</a> · <a href="#build">Prepare your practice build</a></p>
+</section>
+<section id="architecture" class="panel" aria-labelledby="architecture-title">
+<h2 id="architecture-title">Reusable architecture</h2>
+<p>Separate facts, decision rules, authority and proof. Change the vocabulary, inputs, thresholds and role names when transferring the design to another organization. Build it with a spreadsheet, diagram, workflow tool or code.</p>
+<ol class="flow">
+<li><strong>Capture</strong> a case ID, event, actor, timestamp, source and evidence reference.</li>
+<li><strong>Validate</strong> identity, required fields, chronology and duplicate events.</li>
+<li><strong>Decide</strong> by applying a versioned rule to the case. Record the rationale and supporting evidence.</li>
+<li><strong>Act</strong> through an accountable owner. Record approval, action, due date and escalation.</li>
+<li><strong>Verify</strong> the outcome independently. Link proof, compare metrics and reopen unresolved exceptions.</li>
+</ol>
+<h3>Copy this design into your own tool</h3>
+<table><thead><tr><th scope="col">Template field</th><th scope="col">What to define</th></tr></thead><tbody>
+<tr><th scope="row">Outcome and boundary</th><td>Trigger, intended end state, success measure and what your prototype covers.</td></tr>
+<tr><th scope="row">Actors and handoffs</th><td>Initiator, decision owner, action owner and independent verifier.</td></tr>
+<tr><th scope="row">Case and event data</th><td>Identifiers, timestamps, sources, evidence links and retention requirements.</td></tr>
+<tr><th scope="row">Rules and states</th><td>Expected path, exception criteria, thresholds and status changes from received to verified.</td></tr>
+<tr><th scope="row">Controls and recovery</th><td>Missing evidence, repeat messages, conflicting decisions, escalation and safe retry.</td></tr>
+<tr><th scope="row">Test and acceptance</th><td>Expected and actual outcomes for normal, exception, incomplete and duplicate or boundary inputs.</td></tr>
+<tr><th scope="row">Reuse</th><td>One alternate domain, the rules and fields you would change, and the architecture you would reuse.</td></tr>
+</tbody></table>
+</section>
+<section id="build" class="panel" aria-labelledby="build-title">
+<h2 id="build-title">Submit your practice build and design reasoning</h2>
+<p>Build a small working example. Use fictional data and provide a shareable link to the prototype, process map or workbook and the test evidence. Your submission opens as a draft in the public GitHub practice board. Review it there and post it under your own account. The same submission downloads as Markdown for workshop review.</p>
+<form id="submission">
+<p>Selected case <strong id="submission-case"></strong></p>
+<label>Build and evidence link <input type="url" id="artifact" required maxlength="300" placeholder="https://…"></label>
+<label>Architecture and decision rationale <textarea id="reason" required maxlength="650" rows="4" placeholder="What did you choose, what alternative did you consider, and what evidence informed the choice?"></textarea></label>
+<label>Simulation results <textarea id="tests" required maxlength="450" rows="3" placeholder="Normal, exception and missing input. Give expected versus actual results."></textarea></label>
+<label>Reuse and open question <textarea id="reuse" required maxlength="300" rows="3" placeholder="Where else would it work? What changes, and what would you like peers to challenge?"></textarea></label>
+<label>Live presentation format <select id="format"><option>Hackathon</option><option>Bootcamp</option><option>Workshop</option></select></label>
+<div class="actions"><button type="submit">Prepare submission and download</button><a href="https://github.com/nbnayak88/autonomous-btm/issues?q=is%3Aissue%20%22%5BPractice%20Build%5D%22">Browse the public practice board</a></div>
+</form>
+<div id="share" hidden><p role="status">Your Markdown submission is ready. Open the GitHub draft, review it and submit.</p><a id="draft">Open GitHub draft</a></div>
+</section>
+<section id="present" class="panel" aria-labelledby="present-title">
+<h2 id="present-title">Present your build live</h2>
+<ol>
+<li><strong>1 minute.</strong> Explain the scenario, outcome and decision owner.</li>
+<li><strong>2 minutes.</strong> Walk through architecture and the design trade-off.</li>
+<li><strong>2 minutes.</strong> Replay normal and exception inputs. Show the proof and describe what happens with missing evidence.</li>
+<li><strong>1 minute.</strong> Show how you would reuse the design in a different domain.</li>
+<li><strong>2 minutes.</strong> Invite a peer to challenge an assumption. Capture the feedback and add the revision to your submission.</li>
+</ol>
+<p>Reviewers score clarity of ownership, evidence quality, correctness of the simulation, recovery handling and portability. Use 0 for missing, 1 for partial, and 2 for demonstrated. Record the strongest evidence and one improvement.</p>
+</section>
+</main>
+</body>
+</html>

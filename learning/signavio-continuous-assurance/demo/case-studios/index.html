@@ -9,12 +9,23 @@
 <script src="cases.js" defer></script>
 <script src="studios.js" defer></script>
 <script src="browse.js" defer></script>
+<style>
+.assurance-nav{display:flex;flex-wrap:wrap;gap:.5rem;padding:.5rem 0;margin:0 0 .75rem;background:transparent;border:0;position:static}
+.assurance-nav a{display:inline-block;padding:.35rem .75rem;border:1px solid #598c46;border-radius:1rem;background:#e7f7dd;color:#173d20;font-weight:700;text-decoration:none}
+.assurance-nav a:hover,.assurance-nav a:focus-visible{text-decoration:underline}
+.assurance-nav a[aria-current="page"]{background:#173d20;color:#fff}
+
+</style>
 </head>
 <body>
 <header class="hero">
  <div class="wrap hero-grid">
   <div>
-   <a href="../">Return To The Continuous Assurance Demo</a>
+<nav class="assurance-nav" aria-label="Continuous assurance pages">
+  <a href="../../">Overview</a>
+  <a href="../../demo/">Demo</a>
+  <a href="../../demo/case-studios/" aria-current="page">Case Studios</a>
+</nav>
    <h1>Continuous Assurance Case Studios</h1>
    <p>Real Audit Cases. Documented Impact. Controls To Test.</p>
   </div>

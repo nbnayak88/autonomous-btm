@@ -1,4 +1,4 @@
-function mountPayrollTour(host, mode) {
+function mountPayrollTour(host, mode, onPosition) {
   const tour = payrollTours[mode];
   const steps = tour.chapters.flatMap((chapter, chapterIndex) =>
     chapter.steps.map((step, stepIndex) => ({...step, chapter, chapterIndex, stepIndex})));
@@ -92,6 +92,7 @@ function mountPayrollTour(host, mode) {
     previous.disabled = position === 0;
     next.textContent = position === steps.length - 1 ? "Finish Tour" : "Next";
     finished.hidden = true;
+    onPosition?.(step,position+1,steps.length);
     if (focus) view.querySelector("h3").focus({preventScroll:true});
     requestAnimationFrame(updateReading);
   }
@@ -134,6 +135,7 @@ function mountPayrollTour(host, mode) {
       case "next":
         if (position === steps.length - 1) {
           finished.hidden = false;
+          onPosition?.(null,steps.length,steps.length);
           finished.querySelector("h3").focus();
           requestAnimationFrame(updateReading);
           return;

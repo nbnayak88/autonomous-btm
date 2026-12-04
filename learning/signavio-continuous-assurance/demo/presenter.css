@@ -1,0 +1,29 @@
+#presenter{
+ position:fixed;z-index:950;right:clamp(8px,2vw,25px);
+ bottom:calc(var(--sla-bottom,0px) + 12px);
+ display:grid;justify-items:end;gap:8px;
+ color:#15241b;font:15px/1.55 system-ui,sans-serif
+}
+#presenter [hidden]{display:none!important}
+#presenter button,#presenter select{font:inherit;min-height:42px}
+#presenter button{border:1px solid #c4d4c8;border-radius:8px;background:white;color:#15241b;padding:5px 11px;cursor:pointer}
+#presenter #present-toggle,#presenter #present-play{background:#17432a;color:white;border-color:#17432a;font-weight:700}
+#presenter :focus-visible{outline:3px solid #528446;outline-offset:3px}
+#present-panel{
+ width:min(460px,calc(100vw - 18px));box-sizing:border-box;
+ max-height:min(69vh,600px);overflow:auto;
+ border:1px solid #a9c5af;border-radius:14px;padding:12px;
+ background:#f4fbf0;box-shadow:0 8px 32px #172a2040
+}
+#present-panel .present-top,#present-panel .present-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#present-panel .present-top{justify-content:space-between}
+#present-panel h2{font-size:18px;margin:0}
+#present-context{font-size:13px;font-weight:700;margin:6px 0;color:#365645}
+#present-cue{font-size:13px;margin:7px 0}
+#present-copy{
+ box-sizing:border-box;height:clamp(92px,25vh,265px);overflow-y:auto;overscroll-behavior:contain;
+ background:white;border:1px solid #d2e0d4;border-radius:8px;padding:0 12px;
+ font-size:clamp(17px,2vw,21px);line-height:1.55;margin:8px 0
+}
+#present-copy p{margin:.55em 0 .9em}
+@media print{#presenter{display:none}}

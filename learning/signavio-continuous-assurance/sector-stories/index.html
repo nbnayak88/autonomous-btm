@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sector / Industry Story | SuccessLabs Academy</title>
-<link rel="stylesheet" href="story.css"></head><body>
+<link rel="stylesheet" href="story.css"><link rel="stylesheet" href="../bpmn/swimlanes.css"><script src="../bpmn/swimlanes.js" defer></script></head><body>
 <header><div class="wrap hero">
 <div><a href="../">Return To Continuous Assurance</a><h1>Sector / Industry Story</h1><p>Eleven Fictional Cases On How Processes Change As Organizations Grow.</p></div>
 <blockquote>“When work crosses a boundary, make the handoff visible.”</blockquote>
@@ -138,12 +138,19 @@
 </details></article></div>
 </main><footer class="wrap"><p>All organizations, events and examples on this page are fictional learning scenarios.</p></footer>
 <script>
+addEventListener("DOMContentLoaded",()=>{
 function openSector(){
  const card=document.getElementById(location.hash.slice(1));
  card?.querySelector("details")?.setAttribute("open","");
 }
 addEventListener("hashchange",openSector);
 openSector();
+for(const card of document.querySelectorAll(".sector-grid article")){
+ const [events,analysis,target]=[...card.querySelectorAll("h3")].slice(2,5).map(heading=>heading.nextElementSibling.textContent);
+ const [first]=events.split(" → ");
+ card.append(BPMN.details({title:card.querySelector("h2").textContent,tool:"SAP Signavio",
+  labels:[first,"Compare events with target","Review and own the change"],evidence:events,rule:analysis,route:target}));
+}
 const fill=document.querySelector(".reading span");
 function updateReading(){
  const maximum=document.documentElement.scrollHeight-innerHeight;
@@ -159,4 +166,5 @@ addEventListener("resize",scheduleReading);
 document.addEventListener("toggle",scheduleReading,true);
 new ResizeObserver(scheduleReading).observe(document.body);
 scheduleReading();
+});
 </script></body></html>

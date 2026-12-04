@@ -31,6 +31,14 @@ function term(dl,title,body){
  description.append(body instanceof Node?body:document.createTextNode(body));
  dl.append(node("dt",title),description);
 }
+const activityByPattern={
+ identity:"Verify payee and worker",exit:"Check separation cutoff",time:"Match time and pay",tax:"Reconcile statutory totals",change:"Compare approved pay changes",
+ bid:"Compare bids and awards",invoice:"Match order and invoice",conflict:"Check award approvals",journal:"Test journal evidence",estimate:"Validate close assumptions",
+ evidence:"Verify supporting records",filing:"Check filing evidence",cutoff:"Check posting cutoff",recognition:"Confirm revenue evidence",channel:"Compare sales and sell-through",circular:"Trace reciprocal transactions",
+ stock:"Reconcile stock counts",custody:"Trace shipment custody",authenticity:"Verify product provenance",return:"Match original sale to return",
+ measure:"Reconcile published readings",claim:"Check claim substantiation",fund:"Verify holdings and screens",review:"Review publication history",refund:"Trace refund settlement",complaint:"Check complaint closure",
+ offboard:"Verify access revocation",changealert:"Match change to approval",access:"Check access evidence",beneficiary:"Verify payment beneficiary",vendor:"Validate vendor identity"
+};
 function caseCard(card,index){
  const [tool,evidence,method]=auditPatterns[card.pattern];
  const el=node("article",null,"case-card");
@@ -62,7 +70,8 @@ function caseCard(card,index){
   tags.append(tag);
  }
  el.append(node("p",card.id+" · "+auditStatus[card.status],"meta"),title,node("p",card.finding),impact,
-  tags,node("p",tool+" · proposed control","meta"),externalEvidence(card),details);
+  tags,node("p",tool+" · proposed control","meta"),externalEvidence(card),details,
+  BPMN.details({title:card.title,tool,labels:["Capture case evidence",activityByPattern[card.pattern],"Review and document outcome"],evidence,rule:card.control,route:studioMeta[index][3]+". "+studioMeta[index][4]}));
  return el;
 }
 function normalize(value){

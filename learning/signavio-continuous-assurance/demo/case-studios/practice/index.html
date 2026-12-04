@@ -6,8 +6,9 @@
 <title>Enterprise Practice Case Studios · SuccessLabs Academy</title>
 <link rel="stylesheet" href="practice.css">
 <script src="scenarios.js" defer></script>
-<script src="practice.js" defer></script>
-</head>
+<script src="../../../bpmn/swimlanes.js" defer></script>
+<script src="practice.js?v=swimlanes" defer></script>
+<link rel="stylesheet" href="../../../bpmn/swimlanes.css"></head>
 <body>
 <header><div class="wrap">
 <nav aria-label="Continuous Assurance pages"><a href="../../../">Overview</a><a href="../../">Demo</a><a href="../">Evidence-Based Audit Cases</a><a href="../../../pre-read/">Pre-Read</a></nav>
@@ -36,6 +37,7 @@
 <button id="run" type="button">Run simulation</button>
 <p id="result" role="status"></p>
 </div>
+<div id="case-bpmn"></div>
 <details><summary>Reveal one reference response</summary><p id="reference"></p><p>Define who owns the decision, which evidence they need, and what would prove the issue is resolved.</p></details>
 <p><a id="case-link" href="#case-HR-01">Link to this case</a> · <a href="#build">Prepare your practice build</a></p>
 </section>

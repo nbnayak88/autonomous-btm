@@ -62,6 +62,10 @@ function selectCase(item) {
   byId('case-title').textContent = item.title;
   byId('normal').textContent = item.normal + '.';
   byId('exception').textContent = item.exception + '.';
+  byId('case-bpmn').replaceChildren(BPMN.details({
+    title:item.title,labels:["Capture baseline record","Check the exception","Review and route the case"],
+    evidence:item.normal,rule:item.exception,route:item.response
+  }));
   byId('reference').textContent = item.response + '.';
   byId('reference').parentElement.open = false;
   byId('submission-case').textContent = item.id + ' · ' + item.title;

@@ -609,7 +609,7 @@ function sizePayrollFrame(frame){
  resize();
 }
 function vPayroll(){
- return '<iframe title="SAP post-exit payroll BPMN replay" src="post-exit-payroll/?revision=944043e" onload="sizePayrollFrame(this)" style="width:100%;height:960px;border:1px solid #adc5db;border-radius:12px"></iframe>';
+ return '<iframe title="SAP post-exit payroll BPMN replay" src="post-exit-payroll/?revision=lime-swimlanes" onload="sizePayrollFrame(this)" style="width:100%;height:960px;border:1px solid #adc5db;border-radius:12px"></iframe>';
 }
 const presenter=mountPresenter(document.getElementById("presenter"));
 const presenterLabels={...Object.fromEntries(STEPS.map(([id,label])=>[id,label])),payroll:"Payroll BPMN",build:"BUILD Tour",ops:"Ops/Run Tour"};

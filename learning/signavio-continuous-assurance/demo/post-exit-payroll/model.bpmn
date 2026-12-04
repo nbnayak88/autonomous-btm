@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_PostExitPayrollSimulation"
+                  targetNamespace="http://successlabsacademy.com/bpmn/post-exit-payroll">
+
+  <bpmn:collaboration id="Collaboration_ExitToPayroll">
+    <bpmn:participant id="Participant_EC" name="Lane 1: SAP SuccessFactors Employee Central (HR Core)" processRef="Process_EC" />
+    <bpmn:participant id="Participant_Replication" name="Lane 2: P2P Replication / Integration Layer" processRef="Process_Replication" />
+    <bpmn:participant id="Participant_ECP" name="Lane 3: SAP SuccessFactors ECP (Payroll Engine)" processRef="Process_ECP" />
+    <bpmn:participant id="Participant_S4HANA" name="Lane 4: SAP S/4HANA &amp; S/4HANA Finance" processRef="Process_S4HANA" />
+    <bpmn:participant id="Participant_Signavio" name="Lane 5: SAP Signavio Process Intelligence" processRef="Process_Signavio" />
+
+    <!-- Cross-Lane Message Flows -->
+    <bpmn:messageFlow id="MF_EC_To_Rep" sourceRef="Task_PublishDelta" targetRef="Task_EnqueueEvent" name="OData / Delta Termination Event" />
+    <bpmn:messageFlow id="MF_Rep_To_ECP_AsIs" sourceRef="Task_StuckInQueue" targetRef="Task_ReadPayrollMasterData" name="Unreplicated / Stale State" />
+    <bpmn:messageFlow id="MF_Rep_To_ECP_ToBe" sourceRef="Task_ReplicateInfotypes" targetRef="Task_DelimitAndBlock" name="IT0000 / IT0001 / STAT2=0" />
+    <bpmn:messageFlow id="MF_ECP_To_S4_AsIs" sourceRef="Task_GeneratePostingRun" targetRef="Task_PostFIDoc" name="Posting Batch (RPCIPE00)" />
+    <bpmn:messageFlow id="MF_EC_To_Signavio" sourceRef="Task_ApproveExit" targetRef="Task_IngestEventLog" name="HR Exit Log" />
+    <bpmn:messageFlow id="MF_ECP_To_Signavio" sourceRef="Task_CalcGrossToNet" targetRef="Task_IngestEventLog" name="Payroll Run &amp; RT Log" />
+    <bpmn:messageFlow id="MF_S4_To_Signavio" sourceRef="Task_PostFIDoc" targetRef="Task_IngestEventLog" name="FI Posting (BKPF/ACDOCA)" />
+  </bpmn:collaboration>
+
+  <!-- Lane 1: Employee Central -->
+  <bpmn:process id="Process_EC" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_ExitInitiated" name="Initiate Exit Request (EmpJob)">
+      <bpmn:outgoing>Flow_EC_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_ApproveExit" name="Approve Separation Workflow (EmpJob Terminated)">
+      <bpmn:incoming>Flow_EC_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_EC_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_PublishDelta" name="Publish Delta Event (Effective_End_Date)">
+      <bpmn:incoming>Flow_EC_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_EC_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_EC" name="Exit Recorded in EC">
+      <bpmn:incoming>Flow_EC_3</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_EC_1" sourceRef="StartEvent_ExitInitiated" targetRef="Task_ApproveExit" />
+    <bpmn:sequenceFlow id="Flow_EC_2" sourceRef="Task_ApproveExit" targetRef="Task_PublishDelta" />
+    <bpmn:sequenceFlow id="Flow_EC_3" sourceRef="Task_PublishDelta" targetRef="EndEvent_EC" />
+  </bpmn:process>
+
+  <!-- Lane 2: Replication Layer -->
+  <bpmn:process id="Process_Replication" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Rep" name="Receive Delta Trigger">
+      <bpmn:outgoing>Flow_Rep_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_EnqueueEvent" name="Enqueue Replication Event (DRM / P2P)">
+      <bpmn:incoming>Flow_Rep_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Rep_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_RepOutcome" name="Replication Status?">
+      <bpmn:incoming>Flow_Rep_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Rep_AsIs</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Rep_ToBe</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_StuckInQueue" name="Stuck in P2P / DRM Queue (Pending / Failed)">
+      <bpmn:incoming>Flow_Rep_AsIs</bpmn:incoming>
+      <bpmn:outgoing>Flow_Rep_End_AsIs</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:serviceTask id="Task_ReplicateInfotypes" name="Replicate IT0000 &amp; IT0001 to ECP">
+      <bpmn:incoming>Flow_Rep_ToBe</bpmn:incoming>
+      <bpmn:outgoing>Flow_Rep_End_ToBe</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Rep_AsIs" name="Unreplicated Gap">
+      <bpmn:incoming>Flow_Rep_End_AsIs</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_Rep_ToBe" name="Infotypes Synced">
+      <bpmn:incoming>Flow_Rep_End_ToBe</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Rep_1" sourceRef="StartEvent_Rep" targetRef="Task_EnqueueEvent" />
+    <bpmn:sequenceFlow id="Flow_Rep_2" sourceRef="Task_EnqueueEvent" targetRef="Gateway_RepOutcome" />
+    <bpmn:sequenceFlow id="Flow_Rep_AsIs" name="As-Is Fault (Delayed/Dropped)" sourceRef="Gateway_RepOutcome" targetRef="Task_StuckInQueue" />
+    <bpmn:sequenceFlow id="Flow_Rep_ToBe" name="To-Be Path (Synced)" sourceRef="Gateway_RepOutcome" targetRef="Task_ReplicateInfotypes" />
+    <bpmn:sequenceFlow id="Flow_Rep_End_AsIs" sourceRef="Task_StuckInQueue" targetRef="EndEvent_Rep_AsIs" />
+    <bpmn:sequenceFlow id="Flow_Rep_End_ToBe" sourceRef="Task_ReplicateInfotypes" targetRef="EndEvent_Rep_ToBe" />
+  </bpmn:process>
+
+  <!-- Lane 3: ECP Payroll Engine -->
+  <bpmn:process id="Process_ECP" isExecutable="false">
+    <bpmn:task id="Task_ReadPayrollMasterData" name="Read Prior Active State (Cycle +1 &amp; +2)">
+      <bpmn:outgoing>Flow_ECP_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:serviceTask id="Task_CalcGrossToNet" name="Calculate Gross-to-Net (Cluster RT)">
+      <bpmn:incoming>Flow_ECP_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_ECP_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_GeneratePostingRun" name="Generate Posting Run (RPCIPE00)">
+      <bpmn:incoming>Flow_ECP_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_ECP_End_AsIs</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_DelimitAndBlock" name="Delimit IT0008 &amp; Set STAT2=0 (Block Regular Pay)">
+      <bpmn:outgoing>Flow_ECP_End_ToBe</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_ECP_AsIs" name="Post-Exit Pay Calculated">
+      <bpmn:incoming>Flow_ECP_End_AsIs</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_ECP_ToBe" name="Payroll Blocked Cleanly">
+      <bpmn:incoming>Flow_ECP_End_ToBe</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_ECP_1" sourceRef="Task_ReadPayrollMasterData" targetRef="Task_CalcGrossToNet" />
+    <bpmn:sequenceFlow id="Flow_ECP_2" sourceRef="Task_CalcGrossToNet" targetRef="Task_GeneratePostingRun" />
+    <bpmn:sequenceFlow id="Flow_ECP_End_AsIs" sourceRef="Task_GeneratePostingRun" targetRef="EndEvent_ECP_AsIs" />
+    <bpmn:sequenceFlow id="Flow_ECP_End_ToBe" sourceRef="Task_DelimitAndBlock" targetRef="EndEvent_ECP_ToBe" />
+  </bpmn:process>
+
+  <!-- Lane 4: S/4HANA & S/4HANA Finance -->
+  <bpmn:process id="Process_S4HANA" isExecutable="false">
+    <bpmn:serviceTask id="Task_PostFIDoc" name="Post FI Journal Entry (BKPF / ACDOCA)">
+      <bpmn:outgoing>Flow_S4_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_ReleaseDME" name="Release DME Bank Payment File">
+      <bpmn:incoming>Flow_S4_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_AnnualReconciliation" name="Annual Ledger Reconciliation (Caught at Month 10)">
+      <bpmn:incoming>Flow_S4_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_S4" name="2-Month Leak Exposed Late">
+      <bpmn:incoming>Flow_S4_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_S4_1" sourceRef="Task_PostFIDoc" targetRef="Task_ReleaseDME" />
+    <bpmn:sequenceFlow id="Flow_S4_2" sourceRef="Task_ReleaseDME" targetRef="Task_AnnualReconciliation" />
+    <bpmn:sequenceFlow id="Flow_S4_End" sourceRef="Task_AnnualReconciliation" targetRef="EndEvent_S4" />
+  </bpmn:process>
+
+  <!-- Lane 5: SAP Signavio Process Intelligence -->
+  <bpmn:process id="Process_Signavio" isExecutable="false">
+    <bpmn:serviceTask id="Task_IngestEventLog" name="Stitch Cross-System Events into Unified Case Log">
+      <bpmn:outgoing>Flow_Sig_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_MineVariants" name="Mine Variants &amp; Isolate Exit-to-Pay Path">
+      <bpmn:incoming>Flow_Sig_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sig_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:businessRuleTask id="Task_SignalControl" name="Run SIGNAL Rule (Payroll_Run_Date &gt; Effective_End_Date)">
+      <bpmn:incoming>Flow_Sig_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sig_3</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:userTask id="Task_TriggerWorkflow" name="Trigger Remediation Workflow Before Bank Release">
+      <bpmn:incoming>Flow_Sig_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sig_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_Signavio" name="Continuous Control Enforced">
+      <bpmn:incoming>Flow_Sig_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Sig_1" sourceRef="Task_IngestEventLog" targetRef="Task_MineVariants" />
+    <bpmn:sequenceFlow id="Flow_Sig_2" sourceRef="Task_MineVariants" targetRef="Task_SignalControl" />
+    <bpmn:sequenceFlow id="Flow_Sig_3" sourceRef="Task_SignalControl" targetRef="Task_TriggerWorkflow" />
+    <bpmn:sequenceFlow id="Flow_Sig_End" sourceRef="Task_TriggerWorkflow" targetRef="EndEvent_Signavio" />
+  </bpmn:process>
+</bpmn:definitions>

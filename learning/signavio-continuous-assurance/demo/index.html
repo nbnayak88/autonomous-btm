@@ -300,11 +300,18 @@ function ctx(id){
 }
 const nav=document.getElementById("nav"),main=document.getElementById("main");
 function drawNav(){
+ const steps=dom==="AU-04"
+   ? [...STEPS.slice(0,3),["payroll","1c Payroll BPMN","post-exit replay","SAP system handoffs (illustrative)","proto"],...STEPS.slice(3)]
+   : STEPS;
  const opts=DOMAINS.map(d=>`<option value="${d[0]}" ${d[0]===dom?"selected":""}>${d[1]}</option>`).join("");
- nav.innerHTML=`<label style="display:flex;align-items:center;gap:6px;margin-right:8px;color:#0B0B0B"><b>Process</b><select onchange="setDom(this.value)">${opts}</select></label>`+STEPS.map(s=>`<button class="${s[0]===cur?"on":""}" onclick="go('${s[0]}')">${s[1]}<small>${s[2]}</small></button>`).join("");
+ nav.innerHTML=`<label style="display:flex;align-items:center;gap:6px;margin-right:8px;color:#0B0B0B"><b>Process</b><select onchange="setDom(this.value)">${opts}</select></label>`+steps.map(s=>`<button class="${s[0]===cur?"on":""}" onclick="go('${s[0]}')">${s[1]}<small>${s[2]}</small></button>`).join("");
 }
-function setDom(id){dom=id;selTest=null;drawNav();render()}
-function go(k){cur=k;drawNav();render();window.scrollTo(0,0)}
+function setDom(id){dom=id;selTest=null;if(cur==="payroll" && id!=="AU-04"){go("sim");return}drawNav();render()}
+function go(k){cur=k;
+ if(k==="payroll" || location.hash==="#hr-payroll-bpmn"){
+   history.replaceState(null,"",k==="payroll"?"#hr-payroll-bpmn":location.pathname+location.search);
+ }
+ drawNav();render();window.scrollTo(0,0)}
 function head(t,sub){const s=STEPS.find(x=>x[0]===cur);const st=s[4]==="av"?"Status: available":s[4]==="beta"?"Status: mixed (available + beta)":"Prototype only";return `<h2>${t}</h2><p class="sub">${sub}</p><div class="chips"><span class="chip ${s[4]}">${st}</span><span class="chip">Stands for: ${s[3]}</span><span class="chip">Process: ${ctx(dom).name}</span></div>`}
 const pathText=(C,seq)=>seq.split("").map(x=>C.acts[x]||x).join(" → ");
 const vOf=(C,id)=>C.variants.find(v=>v.id===id);
@@ -573,7 +580,19 @@ function simBulk(){
  SIM.paused=true;document.getElementById("bp").textContent="Resume";simShow();
 }
 
-function render(){const v={story:vStory,landscape:vLandscape,sim:vSim,discover:vDiscover,variants:vVariants,conf:vConf,tests:vTests,invest:vInvest,act:vAct,rec:vRec}[cur];main.innerHTML=v()}
+function sizePayrollFrame(frame){
+ const body=frame.contentDocument.body;
+ const resize=()=>{frame.style.height=body.offsetHeight+"px"};
+ const observer=new ResizeObserver(resize);
+ observer.observe(body);
+ frame.contentWindow.addEventListener("pagehide",()=>observer.disconnect(),{once:true});
+ resize();
+}
+function vPayroll(){
+ return '<iframe title="SAP post-exit payroll BPMN replay" src="post-exit-payroll/" onload="sizePayrollFrame(this)" style="width:100%;height:960px;border:1px solid #adc5db;border-radius:12px"></iframe>';
+}
+function render(){const v={payroll:vPayroll,story:vStory,landscape:vLandscape,sim:vSim,discover:vDiscover,variants:vVariants,conf:vConf,tests:vTests,invest:vInvest,act:vAct,rec:vRec}[cur];main.innerHTML=v()}
+if(location.hash==="#hr-payroll-bpmn"){dom="AU-04";cur="payroll"}
 drawNav();render();
 
 </script></body></html>

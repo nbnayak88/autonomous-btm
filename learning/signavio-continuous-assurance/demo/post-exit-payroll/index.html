@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-exit payroll BPMN replay</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:1rem;color:#10243b;background:#f5faff;font:15px/1.45 system-ui,sans-serif}
+header{display:flex;align-items:center;gap:1rem}
+h1{font-size:clamp(20px,4vw,28px);margin:0}
+p{margin:.6rem 0}
+a{color:#075e96}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.55rem;margin:1rem 0}
+label{display:grid;gap:.2rem;font-weight:650}
+select,button{font:inherit;border:1px solid #65839f;border-radius:.45rem;padding:.43rem .6rem;background:white;color:#10243b}
+button{cursor:pointer}
+button:disabled{opacity:.56;cursor:default}
+#play{background:#075e96;color:white}
+#progress{min-height:4.7em;padding:.6rem .8rem;border-left:4px solid #0076ba;background:#e4f1fc}
+#progress strong{display:block}
+.diagram{overflow:auto;border:1px solid #adc5db;border-radius:.7rem;background:#fff}
+svg{width:100%;min-width:910px;display:block}
+.pool{fill:#f4f8fc;stroke:#b9cde0}
+.pool-name{fill:#173b58;font-weight:700;font-size:14px}
+.pool-name,.node-label,.gateway{text-anchor:middle}
+.symbol{fill:white;stroke:#3e688a;stroke-width:1.5}
+.endEvent{stroke-width:4}
+.node-label{fill:#10243b;font-size:12px;font-weight:550}
+.gateway{fill:#10243b;font-size:24px}
+.edge{fill:none;stroke:#52667c;stroke-width:1.5;marker-end:url(#sequence)}
+.edge.message{stroke:#0873a8;stroke-dasharray:5 4;marker-end:url(#message)}
+.edge.visited{stroke:#008867;stroke-width:3.5}
+.step.visited .symbol{fill:#d5f4e9;stroke:#008267;stroke-width:2.5}
+.step.active .symbol{fill:#ffecae;stroke:#935700;stroke-width:3}
+</style>
+</head>
+<body>
+<header><img src="sap-logo.svg" width="76" height="38" alt="SAP"><h1>Post-exit payroll BPMN</h1></header>
+<p>Trace an employee exit across five BPMN pools. Compare the outcomes for audit test <strong>AT-HR-1 · Pay after exit</strong>.</p>
+<div class="controls">
+<label for="variant">Scenario<select id="variant">
+<option value="late">As-is · Replication delayed</option>
+<option value="synced">To-be · Termination synchronized</option>
+<option value="monitored">Assurance · Detect before bank release</option>
+</select></label>
+<button id="play" type="button">Play</button>
+<button id="next" type="button">Next step</button>
+<button id="reset" type="button">Reset</button>
+</div>
+<p id="progress" role="status" aria-atomic="true"></p>
+<p><small>Solid arrow = sequence flow · Dashed arrow = system handoff · Amber = current step · Green = completed</small></p>
+<div class="diagram" tabindex="0" role="region" aria-label="Scrollable BPMN diagram">
+<svg viewBox="0 0 1120 822" aria-label="Five-pool post-exit payroll BPMN">
+<defs><marker id="sequence" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#52667c"/></marker><marker id="message" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="white" stroke="#0873a8"/></marker></defs>
+<rect class="pool" x="1" y="1" width="1118" height="124" rx="10"/>
+<text class="pool-name" x="104" y="48.0"><tspan x="104" dy="0">SAP SuccessFactors</tspan><tspan x="104" dy="15">Employee Central (HR</tspan><tspan x="104" dy="15">Core)</tspan></text>
+<rect class="pool" x="1" y="127" width="1118" height="220" rx="10"/>
+<text class="pool-name" x="104" y="229.5"><tspan x="104" dy="0">P2P Replication /</tspan><tspan x="104" dy="15">Integration Layer</tspan></text>
+<rect class="pool" x="1" y="349" width="1118" height="220" rx="10"/>
+<text class="pool-name" x="104" y="451.5"><tspan x="104" dy="0">SAP SuccessFactors ECP</tspan><tspan x="104" dy="15">(Payroll Engine)</tspan></text>
+<rect class="pool" x="1" y="571" width="1118" height="124" rx="10"/>
+<text class="pool-name" x="104" y="625.5"><tspan x="104" dy="0">SAP S/4HANA &amp; S/4HANA</tspan><tspan x="104" dy="15">Finance</tspan></text>
+<rect class="pool" x="1" y="697" width="1118" height="124" rx="10"/>
+<text class="pool-name" x="104" y="751.5"><tspan x="104" dy="0">SAP Signavio Process</tspan><tspan x="104" dy="15">Intelligence</tspan></text>
+<path class="edge sequence" data-source="StartEvent_ExitInitiated" data-target="Task_ApproveExit" d="M307 58 H348.0 V58 H389"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_ApproveExit" data-target="Task_PublishDelta" d="M546 58 H556.5 V58 H567"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_PublishDelta" data-target="EndEvent_EC" d="M724 58 H765.0 V58 H806"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="StartEvent_Rep" data-target="Task_EnqueueEvent" d="M307 184 H348.0 V184 H389"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_EnqueueEvent" data-target="Gateway_RepOutcome" d="M546 184 H580.0 V184 H614"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Gateway_RepOutcome" data-target="Task_StuckInQueue" d="M677 184 H711.0 V184 H745"><title>As-Is Fault (Delayed/Dropped)</title></path>
+<path class="edge sequence" data-source="Gateway_RepOutcome" data-target="Task_ReplicateInfotypes" d="M677 184 H711.0 V287 H745"><title>To-Be Path (Synced)</title></path>
+<path class="edge sequence" data-source="Task_StuckInQueue" data-target="EndEvent_Rep_AsIs" d="M902 184 H943.0 V184 H984"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_ReplicateInfotypes" data-target="EndEvent_Rep_ToBe" d="M902 287 H943.0 V287 H984"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_ReadPayrollMasterData" data-target="Task_CalcGrossToNet" d="M368 406 H378.5 V406 H389"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_CalcGrossToNet" data-target="Task_GeneratePostingRun" d="M546 406 H556.5 V406 H567"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_GeneratePostingRun" data-target="EndEvent_ECP_AsIs" d="M724 406 H765.0 V406 H806"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_DelimitAndBlock" data-target="EndEvent_ECP_ToBe" d="M902 509 H943.0 V509 H984"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_PostFIDoc" data-target="Task_ReleaseDME" d="M368 628 H378.5 V628 H389"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_ReleaseDME" data-target="Task_AnnualReconciliation" d="M546 628 H556.5 V628 H567"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_AnnualReconciliation" data-target="EndEvent_S4" d="M724 628 H765.0 V628 H806"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_IngestEventLog" data-target="Task_MineVariants" d="M368 754 H378.5 V754 H389"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_MineVariants" data-target="Task_SignalControl" d="M546 754 H556.5 V754 H567"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_SignalControl" data-target="Task_TriggerWorkflow" d="M724 754 H734.5 V754 H745"><title>Sequence flow</title></path>
+<path class="edge sequence" data-source="Task_TriggerWorkflow" data-target="EndEvent_Signavio" d="M902 754 H943.0 V754 H984"><title>Sequence flow</title></path>
+<path class="edge message" data-source="Task_PublishDelta" data-target="Task_EnqueueEvent" d="M648 93 v12 H196 V132 H470 V144"><title>OData / Delta Termination Event</title></path>
+<path class="edge message" data-source="Task_StuckInQueue" data-target="Task_ReadPayrollMasterData" d="M826 219 v12 H705 V354 H292 V366"><title>Unreplicated / Stale State</title></path>
+<path class="edge message" data-source="Task_ReplicateInfotypes" data-target="Task_DelimitAndBlock" d="M826 322 v12 H887 V457 H826 V469"><title>IT0000 / IT0001 / STAT2=0</title></path>
+<path class="edge message" data-source="Task_GeneratePostingRun" data-target="Task_PostFIDoc" d="M648 441 v12 H824 V576 H292 V588"><title>Posting Batch (RPCIPE00)</title></path>
+<path class="edge message" data-source="Task_ApproveExit" data-target="Task_IngestEventLog" d="M394 58 H180 V754 H211"><title>HR Exit Log</title></path>
+<path class="edge message" data-source="Task_CalcGrossToNet" data-target="Task_IngestEventLog" d="M394 406 H160 V754 H211"><title>Payroll Run &amp; RT Log</title></path>
+<path class="edge message" data-source="Task_PostFIDoc" data-target="Task_IngestEventLog" d="M216 628 H194 V754 H211"><title>FI Posting (BKPF/ACDOCA)</title></path>
+<g class="step" id="StartEvent_ExitInitiated" role="img" aria-label="Initiate Exit Request (EmpJob)"><title>Initiate Exit Request (EmpJob)</title><circle cx="292" cy="58" r="15" class="symbol startEvent"/><text class="node-label" x="292" y="89.5"><tspan x="292" dy="0">Initiate Exit Request</tspan><tspan x="292" dy="15">(EmpJob)</tspan></text></g>
+<g class="step" id="Task_ApproveExit" role="img" aria-label="Approve Separation Workflow (EmpJob Terminated)"><title>Approve Separation Workflow (EmpJob Terminated)</title><rect class="symbol" x="394" y="23" width="152" height="70" rx="9"/><text class="node-label" x="470" y="47.0"><tspan x="470" dy="0">Approve Separation</tspan><tspan x="470" dy="15">Workflow (EmpJob</tspan><tspan x="470" dy="15">Terminated)</tspan></text></g>
+<g class="step" id="Task_PublishDelta" role="img" aria-label="Publish Delta Event (Effective_End_Date)"><title>Publish Delta Event (Effective_End_Date)</title><rect class="symbol" x="572" y="23" width="152" height="70" rx="9"/><text class="node-label" x="648" y="54.5"><tspan x="648" dy="0">Publish Delta Event</tspan><tspan x="648" dy="15">(Effective_End_Date)</tspan></text></g>
+<g class="step" id="EndEvent_EC" role="img" aria-label="Exit Recorded in EC"><title>Exit Recorded in EC</title><circle cx="826" cy="58" r="15" class="symbol endEvent"/><text class="node-label" x="826" y="97.0"><tspan x="826" dy="0">Exit Recorded in EC</tspan></text></g>
+<g class="step" id="StartEvent_Rep" role="img" aria-label="Receive Delta Trigger"><title>Receive Delta Trigger</title><circle cx="292" cy="184" r="15" class="symbol startEvent"/><text class="node-label" x="292" y="223.0"><tspan x="292" dy="0">Receive Delta Trigger</tspan></text></g>
+<g class="step" id="Task_EnqueueEvent" role="img" aria-label="Enqueue Replication Event (DRM / P2P)"><title>Enqueue Replication Event (DRM / P2P)</title><rect class="symbol" x="394" y="149" width="152" height="70" rx="9"/><text class="node-label" x="470" y="180.5"><tspan x="470" dy="0">Enqueue Replication</tspan><tspan x="470" dy="15">Event (DRM / P2P)</tspan></text></g>
+<g class="step" id="Gateway_RepOutcome" role="img" aria-label="Replication Status?"><title>Replication Status?</title><path d="M648 155l29 29-29 29-29-29Z" class="symbol"/><text class="gateway" x="648" y="191">×</text><text class="node-label" x="648" y="235.0"><tspan x="648" dy="0">Replication Status?</tspan></text></g>
+<g class="step" id="Task_StuckInQueue" role="img" aria-label="Stuck in P2P / DRM Queue (Pending / Failed)"><title>Stuck in P2P / DRM Queue (Pending / Failed)</title><rect class="symbol" x="750" y="149" width="152" height="70" rx="9"/><text class="node-label" x="826" y="173.0"><tspan x="826" dy="0">Stuck in P2P / DRM</tspan><tspan x="826" dy="15">Queue (Pending /</tspan><tspan x="826" dy="15">Failed)</tspan></text></g>
+<g class="step" id="Task_ReplicateInfotypes" role="img" aria-label="Replicate IT0000 &amp; IT0001 to ECP"><title>Replicate IT0000 &amp; IT0001 to ECP</title><rect class="symbol" x="750" y="252" width="152" height="70" rx="9"/><text class="node-label" x="826" y="283.5"><tspan x="826" dy="0">Replicate IT0000 &amp;</tspan><tspan x="826" dy="15">IT0001 to ECP</tspan></text></g>
+<g class="step" id="EndEvent_Rep_AsIs" role="img" aria-label="Unreplicated Gap"><title>Unreplicated Gap</title><circle cx="1004" cy="184" r="15" class="symbol endEvent"/><text class="node-label" x="1004" y="223.0"><tspan x="1004" dy="0">Unreplicated Gap</tspan></text></g>
+<g class="step" id="EndEvent_Rep_ToBe" role="img" aria-label="Infotypes Synced"><title>Infotypes Synced</title><circle cx="1004" cy="287" r="15" class="symbol endEvent"/><text class="node-label" x="1004" y="326.0"><tspan x="1004" dy="0">Infotypes Synced</tspan></text></g>
+<g class="step" id="Task_ReadPayrollMasterData" role="img" aria-label="Read Prior Active State (Cycle +1 &amp; +2)"><title>Read Prior Active State (Cycle +1 &amp; +2)</title><rect class="symbol" x="216" y="371" width="152" height="70" rx="9"/><text class="node-label" x="292" y="402.5"><tspan x="292" dy="0">Read Prior Active</tspan><tspan x="292" dy="15">State (Cycle +1 &amp; +2)</tspan></text></g>
+<g class="step" id="Task_CalcGrossToNet" role="img" aria-label="Calculate Gross-to-Net (Cluster RT)"><title>Calculate Gross-to-Net (Cluster RT)</title><rect class="symbol" x="394" y="371" width="152" height="70" rx="9"/><text class="node-label" x="470" y="402.5"><tspan x="470" dy="0">Calculate Gross-to-Net</tspan><tspan x="470" dy="15">(Cluster RT)</tspan></text></g>
+<g class="step" id="Task_GeneratePostingRun" role="img" aria-label="Generate Posting Run (RPCIPE00)"><title>Generate Posting Run (RPCIPE00)</title><rect class="symbol" x="572" y="371" width="152" height="70" rx="9"/><text class="node-label" x="648" y="402.5"><tspan x="648" dy="0">Generate Posting Run</tspan><tspan x="648" dy="15">(RPCIPE00)</tspan></text></g>
+<g class="step" id="Task_DelimitAndBlock" role="img" aria-label="Delimit IT0008 &amp; Set STAT2=0 (Block Regular Pay)"><title>Delimit IT0008 &amp; Set STAT2=0 (Block Regular Pay)</title><rect class="symbol" x="750" y="474" width="152" height="70" rx="9"/><text class="node-label" x="826" y="498.0"><tspan x="826" dy="0">Delimit IT0008 &amp; Set</tspan><tspan x="826" dy="15">STAT2=0 (Block Regular</tspan><tspan x="826" dy="15">Pay)</tspan></text></g>
+<g class="step" id="EndEvent_ECP_AsIs" role="img" aria-label="Post-Exit Pay Calculated"><title>Post-Exit Pay Calculated</title><circle cx="826" cy="406" r="15" class="symbol endEvent"/><text class="node-label" x="826" y="445.0"><tspan x="826" dy="0">Post-Exit Pay Calculated</tspan></text></g>
+<g class="step" id="EndEvent_ECP_ToBe" role="img" aria-label="Payroll Blocked Cleanly"><title>Payroll Blocked Cleanly</title><circle cx="1004" cy="509" r="15" class="symbol endEvent"/><text class="node-label" x="1004" y="548.0"><tspan x="1004" dy="0">Payroll Blocked Cleanly</tspan></text></g>
+<g class="step" id="Task_PostFIDoc" role="img" aria-label="Post FI Journal Entry (BKPF / ACDOCA)"><title>Post FI Journal Entry (BKPF / ACDOCA)</title><rect class="symbol" x="216" y="593" width="152" height="70" rx="9"/><text class="node-label" x="292" y="624.5"><tspan x="292" dy="0">Post FI Journal Entry</tspan><tspan x="292" dy="15">(BKPF / ACDOCA)</tspan></text></g>
+<g class="step" id="Task_ReleaseDME" role="img" aria-label="Release DME Bank Payment File"><title>Release DME Bank Payment File</title><rect class="symbol" x="394" y="593" width="152" height="70" rx="9"/><text class="node-label" x="470" y="624.5"><tspan x="470" dy="0">Release DME Bank</tspan><tspan x="470" dy="15">Payment File</tspan></text></g>
+<g class="step" id="Task_AnnualReconciliation" role="img" aria-label="Annual Ledger Reconciliation (Caught at Month 10)"><title>Annual Ledger Reconciliation (Caught at Month 10)</title><rect class="symbol" x="572" y="593" width="152" height="70" rx="9"/><text class="node-label" x="648" y="617.0"><tspan x="648" dy="0">Annual Ledger</tspan><tspan x="648" dy="15">Reconciliation (Caught</tspan><tspan x="648" dy="15">at Month 10)</tspan></text></g>
+<g class="step" id="EndEvent_S4" role="img" aria-label="2-Month Leak Exposed Late"><title>2-Month Leak Exposed Late</title><circle cx="826" cy="628" r="15" class="symbol endEvent"/><text class="node-label" x="826" y="659.5"><tspan x="826" dy="0">2-Month Leak Exposed</tspan><tspan x="826" dy="15">Late</tspan></text></g>
+<g class="step" id="Task_IngestEventLog" role="img" aria-label="Stitch Cross-System Events into Unified Case Log"><title>Stitch Cross-System Events into Unified Case Log</title><rect class="symbol" x="216" y="719" width="152" height="70" rx="9"/><text class="node-label" x="292" y="743.0"><tspan x="292" dy="0">Stitch Cross-System</tspan><tspan x="292" dy="15">Events into Unified</tspan><tspan x="292" dy="15">Case Log</tspan></text></g>
+<g class="step" id="Task_MineVariants" role="img" aria-label="Mine Variants &amp; Isolate Exit-to-Pay Path"><title>Mine Variants &amp; Isolate Exit-to-Pay Path</title><rect class="symbol" x="394" y="719" width="152" height="70" rx="9"/><text class="node-label" x="470" y="743.0"><tspan x="470" dy="0">Mine Variants &amp;</tspan><tspan x="470" dy="15">Isolate Exit-to-Pay</tspan><tspan x="470" dy="15">Path</tspan></text></g>
+<g class="step" id="Task_SignalControl" role="img" aria-label="Run SIGNAL Rule (Payroll_Run_Date &gt; Effective_End_Date)"><title>Run SIGNAL Rule (Payroll_Run_Date &gt; Effective_End_Date)</title><rect class="symbol" x="572" y="719" width="152" height="70" rx="9"/><text class="node-label" x="648" y="743.0"><tspan x="648" dy="0">Run SIGNAL Rule</tspan><tspan x="648" dy="15">(Payroll_Run_Date &gt;</tspan><tspan x="648" dy="15">Effective_End_Date)</tspan></text></g>
+<g class="step" id="Task_TriggerWorkflow" role="img" aria-label="Trigger Remediation Workflow Before Bank Release"><title>Trigger Remediation Workflow Before Bank Release</title><rect class="symbol" x="750" y="719" width="152" height="70" rx="9"/><text class="node-label" x="826" y="743.0"><tspan x="826" dy="0">Trigger Remediation</tspan><tspan x="826" dy="15">Workflow Before Bank</tspan><tspan x="826" dy="15">Release</tspan></text></g>
+<g class="step" id="EndEvent_Signavio" role="img" aria-label="Continuous Control Enforced"><title>Continuous Control Enforced</title><circle cx="1004" cy="754" r="15" class="symbol endEvent"/><text class="node-label" x="1004" y="785.5"><tspan x="1004" dy="0">Continuous Control</tspan><tspan x="1004" dy="15">Enforced</tspan></text></g>
+</svg>
+</div>
+<p><a href="model.bpmn" download="post-exit-payroll.bpmn">Download BPMN XML</a></p>
+<script>
+const common = [
+  "StartEvent_ExitInitiated","Task_ApproveExit","Task_PublishDelta","EndEvent_EC",
+  "StartEvent_Rep","Task_EnqueueEvent","Gateway_RepOutcome"
+];
+const delayed = [
+  ...common,"Task_StuckInQueue","EndEvent_Rep_AsIs","Task_ReadPayrollMasterData",
+  "Task_CalcGrossToNet","Task_GeneratePostingRun","EndEvent_ECP_AsIs","Task_PostFIDoc"
+];
+const scenarios = {
+  late: {
+    steps: [...delayed,"Task_ReleaseDME","Task_AnnualReconciliation","EndEvent_S4"],
+    result: "Stale payroll master data allows regular pay for two cycles. The annual finance reconciliation discovers the leak at month 10."
+  },
+  synced: {
+    steps: [...common,"Task_ReplicateInfotypes","EndEvent_Rep_ToBe","Task_DelimitAndBlock","EndEvent_ECP_ToBe"],
+    result: "Payroll receives the termination in time and the modeled controls block regular post-exit pay."
+  },
+  monitored: {
+    steps: [...delayed,"Task_IngestEventLog","Task_MineVariants","Task_SignalControl","Task_TriggerWorkflow","EndEvent_Signavio"],
+    result: "The demo flags the post-exit payroll run for review before bank release. Payroll operations must review the alert and hold or correct the batch."
+  }
+};
+const notes = {
+  Task_StuckInQueue: "The exit is approved in Employee Central, but the termination event is still pending or failed in replication.",
+  Task_ReadPayrollMasterData: "The payroll engine still sees the prior active employee record.",
+  Task_ReleaseDME: "The bank payment file is released in the as-is simulation.",
+  Task_SignalControl: "The illustrative rule compares payroll run date with effective end date. Review legitimate final or retroactive payments before classifying an overpayment."
+};
+const variant = document.querySelector("#variant");
+const play = document.querySelector("#play");
+const next = document.querySelector("#next");
+const status = document.querySelector("#progress");
+const edges = [...document.querySelectorAll(".edge")];
+const nodes = [...document.querySelectorAll(".step")];
+let index = -1;
+let timer;
+
+function pause() {
+  clearInterval(timer);
+  timer = undefined;
+  play.textContent = "Play";
+}
+
+function draw() {
+  const {steps,result} = scenarios[variant.value];
+  const activeId = steps[index];
+  const seen = new Set(steps.slice(0,index+1));
+  const done = index === steps.length-1;
+  for (const node of nodes) {
+    node.classList.toggle("visited",seen.has(node.id));
+    node.classList.toggle("active",node.id === activeId);
+  }
+  for (const edge of edges) {
+    edge.classList.toggle("visited",seen.has(edge.dataset.source) && seen.has(edge.dataset.target));
+  }
+  const title = document.createElement("strong");
+  title.textContent = activeId
+    ? `Step ${index+1} of ${steps.length} · ${document.getElementById(activeId).getAttribute("aria-label")}`
+    : `${steps.length} steps ready`;
+  status.replaceChildren(title, done ? result : notes[activeId] || (activeId ? "" : "Select Play for automatic replay, or Next step to advance."));
+  next.disabled = done;
+  if (done) pause();
+  play.textContent = done ? "Replay" : timer ? "Pause" : "Play";
+}
+
+function advance() {
+  if (index < scenarios[variant.value].steps.length-1) index++;
+  draw();
+}
+
+function reset() {
+  pause();
+  index = -1;
+  draw();
+}
+
+play.addEventListener("click", () => {
+  if (timer) {
+    pause();
+    return;
+  }
+  if (next.disabled) index = -1;
+  timer = setInterval(advance, 1100);
+  advance();
+});
+next.addEventListener("click", () => {
+  pause();
+  advance();
+});
+document.querySelector("#reset").addEventListener("click", reset);
+variant.addEventListener("change", reset);
+draw();
+</script>
+</body>
+</html>

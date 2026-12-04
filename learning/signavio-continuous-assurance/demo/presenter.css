@@ -27,3 +27,12 @@
 }
 #present-copy p{margin:.55em 0 .9em}
 @media print{#presenter{display:none}}
+@media(min-width:900px){
+ body:has(#present-panel:not([hidden])) #main{
+  margin-right:calc(min(34vw,460px) + clamp(8px,2vw,25px) + 14px)
+ }
+ #present-panel{width:min(34vw,460px)}
+}
+@media(max-width:899px){
+ body:has(#present-panel:not([hidden])){padding-bottom:75vh!important}
+}
